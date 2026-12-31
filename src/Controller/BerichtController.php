@@ -85,7 +85,7 @@ class BerichtController extends BaseController
             $html,
             $this->translator->trans(id: 'archiveConcept.word', domain: 'bericht') . '.pdf'
         );
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/revoceryconcept', name: '_recoveryconcept')]
@@ -121,7 +121,7 @@ class BerichtController extends BaseController
             $html,
             $this->translator->trans(id: 'recoveryConcept', domain: 'bericht')
         );
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '', name: '')]
@@ -205,7 +205,7 @@ class BerichtController extends BaseController
 
         //Generate PDF File for Download
         $response = $wrapper->getStreamResponse($html, $this->translator->trans(id: 'auditQuestion.word', domain: 'audit_tom') . '.pdf');
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/weitergabe', name: '_weitergabe')]
@@ -253,7 +253,7 @@ class BerichtController extends BaseController
             $html,
             $this->translator->trans(id: 'dataTransfer.word', domain: 'datenweitergabe') . '.pdf',
         );
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/loeschkonzept', name: '_loeschkonzept')]
@@ -293,7 +293,7 @@ class BerichtController extends BaseController
 
         //Generate PDF File for Download
         $response = $wrapper->getStreamResponse($html, $doc . ".pdf");
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/reports/generate', name: '_reports_generate')]
@@ -433,7 +433,7 @@ class BerichtController extends BaseController
             $html,
             $this->translator->trans(id: 'tom.global', domain: 'bericht') . '.pdf',
         );
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/vorfall', name: '_vorfall')]
@@ -476,7 +476,7 @@ class BerichtController extends BaseController
             $html,
             $this->translator->trans(id: 'dataProtection.incident', domain: 'bericht') . '.pdf',
         );
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/policy', name: '_policy')]
@@ -518,7 +518,7 @@ class BerichtController extends BaseController
             $html,
             $this->translator->trans(id: 'guideline', domain: 'vorfall') . '.pdf',
         );
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/request', name: '_request')]
@@ -536,7 +536,7 @@ class BerichtController extends BaseController
 
         if ($id) {
             $clientRequest = $clientRequestRepository->findBy(['id'=>$id]);
-            $title = $this->translator->trans(id: 'report.about.clientRequestBy', domain: 'bericht') . ' ' . $clientRequest->getName();
+            $title = $this->translator->trans(id: 'report.about.clientRequestBy', domain: 'bericht') . ' ' . ($clientRequest[0] ?? null)?->getName();
         } else {
             $clientRequest = $clientRequestRepository->findBy(['team' => $team, 'activ' => true], ['createdAt' => 'DESC']);
             $title = $this->translator->trans(id: 'report.about.clientRequest', domain: 'bericht');
@@ -560,7 +560,7 @@ class BerichtController extends BaseController
 
         //Generate PDF File for Download
         $response = $wrapper->getStreamResponse($html, $title . ".pdf");
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/software', name: '_software')]
@@ -602,7 +602,7 @@ class BerichtController extends BaseController
             $html,
             $this->translator->trans('softwareConfig', domain: 'software') . '.pdf',
         );
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/tom', name: '_tom')]
@@ -643,7 +643,7 @@ class BerichtController extends BaseController
         $response = $wrapper->getStreamResponse(
             $html,
             $this->translator->trans(id: 'technicalAndOrganizationMeasures', domain: 'audit_tom') . '.pdf');
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/vvt', name: '_vvt')]
@@ -690,7 +690,7 @@ class BerichtController extends BaseController
 
         //Generate PDF File for Download
         $response = $wrapper->getStreamResponse($html, $doc . ".pdf");
-        $response->send();
+        return $response;
     }
 
     #[Route(path: '/reports', name: '_reports')]

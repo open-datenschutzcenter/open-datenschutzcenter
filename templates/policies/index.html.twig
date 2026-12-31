@@ -30,7 +30,7 @@
             <tr data-href='{{ path('policy_edit',{'id':d.id}) }}'>
                 <td>{{ d.reference }}</td>
                 <td>{{ d.title }}</td>
-                <td>{{ d.scope|raw }}</td>
+                <td>{{ d.scope|default('')|sanitize_html }}</td>
                 <td>{% for p in d.processes | filter(p => p.activ) %}{{ p.name }}<br>{% endfor %}</td>
                 <td>{% if d.approved %}
                         {% trans from 'general' %}approved{% endtrans %}

@@ -1,2 +1,8 @@
 docker-compose*
 Dockerfile
+.env.local
+node_modules
+vendor
+var
+data
+secretStorage/.Halite*

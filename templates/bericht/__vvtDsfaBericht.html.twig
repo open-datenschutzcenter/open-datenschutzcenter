@@ -25,43 +25,43 @@
         <td>
             {% trans %}dataPrivacyFollowUpEstimation.description{% endtrans %}
         </td>
-        <td>{{ dsfa.beschreibung|raw }}</td>
+        <td>{{ dsfa.beschreibung|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
              {% trans %}processing.prerequisite{% endtrans %}
         </td>
-        <td>{{ dsfa.notwendigkeit|raw }}</td>
+        <td>{{ dsfa.notwendigkeit|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}processing.risk{% endtrans %}
         </td>
-        <td>{{ dsfa.risiko|raw }}</td>
+        <td>{{ dsfa.risiko|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}risk.minimize{% endtrans %}
         </td>
-        <td>{{ dsfa.abhilfe|raw }}</td>
+        <td>{{ dsfa.abhilfe|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}additionalStands{% endtrans %}
         </td>
-        <td>{{ dsfa.standpunkt|raw }}</td>
+        <td>{{ dsfa.standpunkt|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}dsbStatement{% endtrans %}
         </td>
-        <td>{{ dsfa.dsb|raw }}</td>
+        <td>{{ dsfa.dsb|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}dataPrivacyFollowUpEstimation.result{% endtrans %}
         </td>
-        <td>{{ dsfa.ergebnis|raw }}</td>
+        <td>{{ dsfa.ergebnis|default('')|sanitize_html }}</td>
     </tr>
 
 </table>

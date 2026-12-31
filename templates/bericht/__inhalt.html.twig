@@ -1,5 +1,5 @@
 {% trans_default_domain 'bericht' %}
-<h4>{% trans %}tableOfContents{% endtrans %}/h4>
+<h4>{% trans %}tableOfContents{% endtrans %}</h4>
 
 {% for company in companies %}
 <h5>{{ company.name }}</h5>
@@ -8,3 +8,4 @@
         <a href="{{ link }}">{{ data }}</a>
     </li>
 </ul>
+{% endfor %}

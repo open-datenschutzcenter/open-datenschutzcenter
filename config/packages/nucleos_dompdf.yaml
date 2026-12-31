@@ -1,0 +1,4 @@
+nucleos_dompdf:
+  defaults:
+    # Reports contain text entered by users, so never fetch files from other servers.
+    isRemoteEnabled: false

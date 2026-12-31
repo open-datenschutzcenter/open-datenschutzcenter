@@ -83,9 +83,7 @@ class AkademieController extends BaseController
 
             //Generate PDF File for Download
             $response = $wrapper->getStreamResponse($html, $this->translator->trans(id: 'certificate', domain: 'academy'));
-            $response->send();
-
-            return new Response($this->translator->trans(id: 'pdf.generateSuccessful', domain: 'general'));
+            return $response;
         }
 
         return $this->redirectToRoute('akademie');

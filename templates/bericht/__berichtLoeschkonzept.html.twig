@@ -28,38 +28,38 @@
         <td>
             {% trans %}data.dataTypes{% endtrans %}
         </td>
-        <td>{% for vv in d.vvtdatenkategories %}{% if vv.activ %}{{ vv.datenarten|raw }}{% else %}{{ vv.datenarten|raw }} ({% trans %}inactive{% endtrans %}){% endif %}{% if not loop.last %},{% endif %}
+        <td>{% for vv in d.vvtdatenkategories %}{% if vv.activ %}{{ vv.datenarten|default('')|sanitize_html }}{% else %}{{ vv.datenarten|default('')|sanitize_html }} ({% trans %}inactive{% endtrans %}){% endif %}{% if not loop.last %},{% endif %}
                 <br>{% endfor %}</td>
     </tr>
     <tr>
         <td>
             {% trans %}deletionConcept.deadline.standard{% endtrans %}
         </td>
-        <td>{{ d.standartlf|raw }}</td>
+        <td>{{ d.standartlf|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}deletionConcept.deadline.legal{% endtrans %}
         </td>
-        <td>{{ d.loeschfrist|raw }}</td>
+        <td>{{ d.loeschfrist|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}data.storageLocations{% endtrans %}
         </td>
-        <td>{{ d.speicherorte|raw }}</td>
+        <td>{{ d.speicherorte|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}deletionConcept.official{% endtrans %}
         </td>
-        <td>{{ d.loeschbeauftragter|raw }}</td>
+        <td>{{ d.loeschbeauftragter|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans from 'general' %}description{% endtrans %}
         </td>
-        <td>{{ d.beschreibung|raw }}</td>
+        <td>{{ d.beschreibung|default('')|sanitize_html }}</td>
     </tr>
 
 

@@ -18,7 +18,7 @@
     {% if form.vars.attr.class is defined and 'summernote' in form.vars.attr.class %}
         {% if form.parent.vars.disabled %}
             <div class="px-3 py-2 bg-surface-50 border rounded-lg">
-                {{ form.vars.value|raw }}
+                {{ form.vars.value|default('')|sanitize_html }}
             </div>
         {% else %}
             <div class="trix-wrapper">

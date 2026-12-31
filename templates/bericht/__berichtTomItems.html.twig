@@ -1,6 +1,6 @@
 {% trans_default_domain 'tom' %}
 <p>{% trans %}measuresTaken{% endtrans %}:</p>
 <ul>
-    {{ item|raw }}
+    {{ item|default('')|sanitize_html }}
 </ul>
 <h4 style="text-align: center">---</h4>

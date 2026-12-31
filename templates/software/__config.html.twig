@@ -38,7 +38,7 @@
                     <a href="{{ path('software_config_new',{'id':software.id,'config':c.id}) }}">{{ c.id }}: {{ c.name }}</a>
                 </p>
                 <p>
-                    {{ c.config|raw }}<br>
+                    {{ c.config|default('')|sanitize_html }}<br>
                     {% trans from 'general' %}createdAt{% endtrans %}: {{ c.createdAt|date('d.m.Y') }}
                 </p>
             </div>

@@ -24,8 +24,9 @@ class CronController extends BaseController
     {
         $today = new DateTime();
 
-        if ($request->get('token') !== $this->getParameter('cronToken')) {
-            $message = ['error' => true, 'hinweis' => 'Token fehlerhaft', 'token' => $request->get('token'), 'ip' => $request->getClientIp()];
+        $cronToken = (string)$this->getParameter('cronToken');
+        if ($cronToken === '' || !hash_equals($cronToken, (string)$request->get('token'))) {
+            $message = ['error' => true, 'hinweis' => 'Token fehlerhaft', 'ip' => $request->getClientIp()];
             $logger->error($message['hinweis'], $message);
             return new JsonResponse($message);
         }

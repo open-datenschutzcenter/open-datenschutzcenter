@@ -67,7 +67,7 @@
                         {% if a.activ %}
                             <li>
                                 <div>{{ a.vvt.team.name }}:</div>
-                                <a href="{{ path('dsfa_edit',{'dsfa':a.id}) }}">{{ a.beschreibung|raw }}</a>
+                                <a href="{{ path('dsfa_edit',{'dsfa':a.id}) }}">{{ a.beschreibung|default('')|sanitize_html }}</a>
                                 <div>{{ a.createdAt|date('d.m.Y') }}</div>
                             </li>
                         {% endif %}

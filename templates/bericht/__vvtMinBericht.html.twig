@@ -19,7 +19,7 @@
         <td>
             {% trans %}processing.reason{% endtrans %}
         </td>
-        <td>{{ d.zweck|raw }}</td>
+        <td>{{ d.zweck|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
@@ -43,13 +43,13 @@
         <td>
             {% trans %}processing.target.saveDirectory{% endtrans %}
         </td>
-        <td>{{ d.speicherung|raw }}</td>
+        <td>{{ d.speicherung|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}dataTransferTo{% endtrans %}
         </td>
-        <td>{{ d.weitergabe|raw }}</td>
+        <td>{{ d.weitergabe|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
@@ -67,6 +67,6 @@
         <td>
             {% trans %}tom.additionalInfo{% endtrans %}
         </td>
-        <td>{{ d.tom|raw }}</td>
+        <td>{{ d.tom|default('')|sanitize_html }}</td>
     </tr>
 </table>
