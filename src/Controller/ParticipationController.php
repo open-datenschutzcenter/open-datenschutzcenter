@@ -12,7 +12,9 @@ use App\Entity\Questionnaire;
 use App\Entity\Team;
 use App\Entity\User;
 use App\Form\Type\Questionnaire\Question\DynamicQuestionType;
+use App\Service\AkademieService;
 use App\Service\CurrentTeamService;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -28,6 +30,7 @@ class ParticipationController extends BaseController
     public function __construct(
         private CurrentTeamService $currentTeamService,
         private EntityManagerInterface $em,
+        private AkademieService $academyService,
     ){}
 
     #[Route(path: '/{id}/start', name: '_start', methods:['GET', 'POST'])]
@@ -35,6 +38,11 @@ class ParticipationController extends BaseController
     public function start(Participation $participation): RedirectResponse
     {
         if (!$this->isOwn($participation)) {
+            return $this->redirectToRoute('akademie');
+        }
+
+        // A passed course stays passed.
+        if ($participation->isPassed()) {
             return $this->redirectToRoute('akademie');
         }
 
@@ -93,6 +101,10 @@ class ParticipationController extends BaseController
         if ($participation->getState() === ParticipationStateTypes::$ONGOING) {
             $this->evaluate($participation);
             $this->removeParticipationAnswers($participation);
+            if ($participation->isPassed()) {
+                $participation->setCompletedAt(new DateTimeImmutable());
+                $this->academyService->finish($participation->getAcademyBilling());
+            }
         }
 
         return $this->render('questionnaire/result.html.twig', [

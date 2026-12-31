@@ -32,7 +32,7 @@
                     {% endif %}
                 </td>
                 <td>{{ b.zugewiesen|date('d.m.Y') }}</td>
-                <td>{{ b.start|date('d.m.Y') }}</td>
+                <td>{% if b.start %}{{ b.start|date('d.m.Y') }}{% else %}-{% endif %}</td>
                 {% if b.participations|length %}
                     <td>
                         {% if b.participations[0].state == 'finished' %}

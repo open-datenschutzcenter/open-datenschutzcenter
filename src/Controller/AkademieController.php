@@ -6,6 +6,7 @@ use App\DataTypes\ParticipationStateTypes;
 use App\Entity\AkademieBuchungen;
 use App\Entity\Participation;
 use App\Repository\AkademieBuchungenRepository;
+use App\Service\AkademieService;
 use App\Service\SecurityService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,7 +48,9 @@ class AkademieController extends BaseController
             if ($buchung->getStart() == null) {
                 $buchung->setStart($today);
             }
-            $buchung->setFinishedID(md5(uniqid()));
+            if (!$buchung->getAbgeschlossen()) {
+                $buchung->setFinishedID(md5(uniqid()));
+            }
 
             $this->em->persist($buchung);
             $this->em->flush();
@@ -94,34 +97,21 @@ class AkademieController extends BaseController
         Request                     $request,
         SecurityService             $securityService,
         AkademieBuchungenRepository $academyBillingRepository,
+        AkademieService             $academyService,
     ): Response
     {
         $team = $this->getUser()->getAkademieUser();
 
-        $today = new DateTime();
         $buchung = $academyBillingRepository->findOneBy(['finishedID' => $request->get('id')]);
 
         if (!$securityService->teamCheck($team) || $buchung?->getUser() !== $this->getUser()) {
             return $this->redirectToRoute('akademie');
         }
 
-        $newBuchung = clone $buchung;
-        $buchung->setAbgeschlossen(true);
-        $buchung->setEnde($today);
-        $buchung->setFinishedID(null);
-        $buchung->setBuchungsID(uniqid());
-
-        $this->em->persist($buchung);
-        if ($buchung->getVorlage()) {
-            $vorlage = $today->modify($buchung->getVorlage());
-            $newBuchung->setZugewiesen($vorlage);
-            $newBuchung->setAbgeschlossen(false);
-            $newBuchung->setFinishedID(null);
-            $newBuchung->setInvitation(false);
-            $newBuchung->setStart(null);
-            $this->em->persist($newBuchung);
+        // Courses with a questionnaire are finished by passing it.
+        if ($buchung->getParticipations()->isEmpty()) {
+            $academyService->finish($buchung);
         }
-        $this->em->flush();
 
         return $this->redirectToRoute('akademie');
     }
