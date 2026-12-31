@@ -30,9 +30,11 @@ jobs:
     uses: ./.github/workflows/task-artifact.yml
 
   release:
+    # Only after the image is online, so that a release never appears without it.
     needs:
       - artifact
       - version
+      - docker
     permissions:
       contents: write
     uses: ./.github/workflows/task-release.yml
@@ -43,13 +45,13 @@ jobs:
   docker:
     needs:
       - version
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/task-docker.yml
     with:
-      reponame: 'git.h2-invent.com/datenschutzcenter/application'
+      reponame: 'ghcr.io/open-datenschutzcenter/application'
       version: ${{ needs.version.outputs.version }}
       dockerfile_path: './Dockerfile'
       directory: '.'
-      tags: 'git.h2-invent.com/datenschutzcenter/application:${{ needs.version.outputs.version }},git.h2-invent.com/datenschutzcenter/application:latest'
-    secrets:
-      docker_password: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
-      docker_username: ${{ secrets.DOCKER_REGISTRY_USERNAME }}
+      tags: 'ghcr.io/open-datenschutzcenter/application:${{ needs.version.outputs.version }},ghcr.io/open-datenschutzcenter/application:latest'

@@ -8,6 +8,7 @@
 
 *   **Neuer Maintainer / New Maintainer:** [@janekberlin-create](https://github.com/janekberlin-create)
 *   **Support / Bug Reports:** Bitte nutzt ab sofort die GitHub Issues in diesem Repository.
+*   **Neue Adresse des Docker-Images / New Docker image address:** Ab Version 4.1.0 `ghcr.io/open-datenschutzcenter/application` statt `git.h2-invent.com/datenschutzcenter/application`.
 
 ---
 
