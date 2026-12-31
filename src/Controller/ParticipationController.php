@@ -21,6 +21,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route(path: '/participation', name: 'participation')]
 class ParticipationController extends BaseController
@@ -31,6 +32,7 @@ class ParticipationController extends BaseController
         private CurrentTeamService $currentTeamService,
         private EntityManagerInterface $em,
         private AkademieService $academyService,
+        private TranslatorInterface $translator,
     ){}
 
     #[Route(path: '/{id}/start', name: '_start', methods:['GET', 'POST'])]
@@ -43,6 +45,11 @@ class ParticipationController extends BaseController
 
         // A passed course stays passed.
         if ($participation->isPassed()) {
+            return $this->redirectToRoute('akademie');
+        }
+
+        if ($participation->getQuestionnaire()->getQuestionnaireQuestions()->isEmpty()) {
+            $this->addInfoMessage($this->translator->trans(id: 'questionnaire.empty', domain: 'academy'));
             return $this->redirectToRoute('akademie');
         }
 
@@ -137,7 +144,7 @@ class ParticipationController extends BaseController
             }
         }
 
-        $participation->setPassed($questionnaire->getPercentageToPass() <= ($achievedPoints/$overallPoints));
+        $participation->setPassed($questionnaire->getPercentageToPass() <= ($overallPoints > 0 ? $achievedPoints / $overallPoints : 0));
         $participation->setState(ParticipationStateTypes::$FINISHED);
 
         return $participation;

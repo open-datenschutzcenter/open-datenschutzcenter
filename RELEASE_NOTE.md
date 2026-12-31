@@ -12,6 +12,7 @@ Mehr Sicherheit und weniger Abstürze.
 * Akademie-Bericht, offene Auditfragen, Tätigkeitsbericht, Zuweisen und Bearbeiten ohne passende Rechte führen nicht mehr zu Fehler 500
 * Akademie: Kurse lassen sich wieder für mehrere Personen auf einmal buchen
 * Akademie: Ein bestandener Kurs gilt als abgeschlossen. Erinnerungen hören auf, die Wiederholung wird geplant, und das Zertifikat zeigt den Tag des Abschlusses.
+* Akademie: Ein Fragebogen ohne Fragen führt nicht mehr zu Fehler 500, sondern zu einem Hinweis.
 * Adressen mit unbekannter Nummer und Konten ohne Team führen nicht mehr zu Fehler 500
 
 ## Vor dem Update

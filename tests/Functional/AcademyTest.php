@@ -5,7 +5,7 @@ namespace App\Tests\Functional;
 use Doctrine\DBAL\Schema\Schema;
 use DoctrineMigrations\Version20261231130000;
 use Psr\Log\NullLogger;
-use App\Entity\{AkademieBuchungen, AkademieKurse, Answer, Participation};
+use App\Entity\{AkademieBuchungen, AkademieKurse, Answer, Participation, QuestionnaireQuestion};
 
 class AcademyTest extends FunctionalTestCase
 {
@@ -206,5 +206,26 @@ class AcademyTest extends FunctionalTestCase
         self::assertCount(1, $next);
         self::assertSame('2027-03-01', $next[0]->getZugewiesen()->format('Y-m-d'));
         self::assertSame('assigned', $next[0]->getParticipations()[0]->getState());
+    }
+
+    public function testQuestionnaireWithoutQuestionsShowsAMessage(): void
+    {
+        $booking = $this->booking(null);
+        $participation = $this->em->getRepository(Participation::class)->findOneBy(['academyBilling' => $booking]);
+        foreach ($this->em->getRepository(QuestionnaireQuestion::class)->findBy(['questionnaire' => $participation->getQuestionnaire()]) as $link) {
+            $this->em->remove($link);
+        }
+        $this->em->flush();
+        $id = $participation->getId();
+
+        self::assertSame(302, $this->get("/participation/$id/start"), $this->lastError);
+        self::assertSame('assigned', $this->reload($participation)->getState());
+
+        // Older versions could leave such a questionnaire in the middle.
+        $this->reload($participation)->setState('ongoing');
+        $this->em->flush();
+        self::assertSame(302, $this->get("/participation-question/$id"), $this->lastError);
+        self::assertSame(200, $this->get('/akademie'));
+        self::assertStringContainsString('noch keine Fragen', $this->client->getResponse()->getContent());
     }
 }

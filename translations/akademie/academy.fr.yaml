@@ -24,6 +24,7 @@ lesson:
     finish: Sie haben diesen Kurs komplett angeschaut. Klicken Sie auf den Button "Kurs abschließen" um Ihren Abschluss an Ihren Datenschutzbeauftragen zu melden.
     repeat: Nach Anschluss des Kurses können Sie das Video erneut, diesmal mit Pausieren und Vorspulen, anschauen.
 questionnaire:
+  empty: Ce cours ne contient pas encore de questions. Veuillez contacter votre délégué à la protection des données.
   word: Fragebogen
 vimeo:
   disclaimer: 'Wichtig bei Vimeo: Denken Sie an den Auftragsverarbeitungsvertrag zwischen Ihrer Organisation und Vimeo.'

@@ -19,6 +19,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route(path: 'participation-question/{id}', name: 'participation_question')]
 #[ParamConverter(data: 'participation', class: Participation::class, options: ['mapping' => ['id' => 'id']])]
@@ -30,6 +31,7 @@ class ParticipationQuestionController extends BaseController
         private QuestionnaireQuestionRepository $questionnaireQuestionRepository,
         private QuestionRepository              $questionRepository,
         private EntityManagerInterface          $em,
+        private TranslatorInterface             $translator,
     )
     {
     }
@@ -126,6 +128,11 @@ class ParticipationQuestionController extends BaseController
 
         if ($participation->getState() !== ParticipationStateTypes::$ONGOING) {
             return $this->render(self::$TEMPLATE_DIR . 'error/invalidState.html.twig');
+        }
+
+        if ($participation->getQuestionnaire()->getQuestionnaireQuestions()->isEmpty()) {
+            $this->addInfoMessage($this->translator->trans(id: 'questionnaire.empty', domain: 'academy'));
+            return $this->redirectToRoute('akademie');
         }
 
         return null;
