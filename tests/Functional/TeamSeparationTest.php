@@ -108,9 +108,12 @@ class TeamSeparationTest extends FunctionalTestCase
         $form = $this->client->getCrawler()->filter('form[name=report_export]')->form([
             'report_export[title]' => 'Tätigkeit 1/2', 'report_export[von]' => '2026-01-01', 'report_export[bis]' => '2026-12-31',
         ]);
+        self::assertSame('GET', $form->getMethod());
+        self::assertStringContainsString('/bericht/reports?', $form->getUri());
         $this->em->clear();
         $this->client->submit($form);
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertStringContainsString('.docx', (string)$this->client->getResponse()->headers->get('Content-Disposition'));
 
         $file = $this->client->getResponse()->getFile()->getPathname();
         $zip = new \ZipArchive();

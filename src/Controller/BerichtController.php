@@ -642,7 +642,7 @@ class BerichtController extends BaseController
             $members[$item->getEmail()] = $item->getId();
         }
 
-        $form = $this->createForm(ReportExportType::class, ['action' => $this->generateUrl('bericht_reports'), 'method' => 'GET']);
+        $form = $this->createForm(ReportExportType::class, null, ['action' => $this->generateUrl('bericht_reports'), 'method' => 'GET']);
         $form->handleRequest($request);
 
         $title = $this->translator->trans(id: 'report.about.workReport', domain: 'bericht');
