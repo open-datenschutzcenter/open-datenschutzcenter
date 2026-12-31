@@ -41,6 +41,7 @@ class PagesTest extends FunctionalTestCase
             'member' => $this->fixtures->user('member@example.org', $team),
             'super' => $this->fixtures->user('super@example.org', $team, true, ['ROLE_ADMIN']),
             'noAcademy' => $this->fixtures->user('academy@example.org', $team, true, [], null),
+            'noTeam' => $this->fixtures->user('new@example.org', null),
         ];
         $content = $this->teamContent($team, $users['admin']);
         $this->loginAs($users[$role]);
@@ -52,8 +53,18 @@ class PagesTest extends FunctionalTestCase
     {
         return [
             'team admin' => ['admin'], 'team member' => ['member'], 'super admin' => ['super'],
-            'admin without academy' => ['noAcademy'],
+            'admin without academy' => ['noAcademy'], 'user without team' => ['noTeam'],
         ];
+    }
+
+    public function testUnknownIdsDoNotCrash(): void
+    {
+        $team = $this->fixtures->team('Alpha');
+        $admin = $this->fixtures->user('admin@example.org', $team, true);
+        $unknown = array_fill_keys(array_keys($this->ids($this->teamContent($team, $admin))), 0);
+        $this->loginAs($admin);
+
+        self::assertSame([], $this->crashes($unknown));
     }
 
     public function testContentOfOtherTeamsIsNotShown(): void

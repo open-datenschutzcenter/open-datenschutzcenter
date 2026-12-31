@@ -106,10 +106,12 @@ class QuestionnaireController extends BaseController
         );
     }
 
-    #[Route(path: '/delete/{id}', name: '_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/delete/{id}', name: '_delete', methods: ['POST'])]
     #[ParamConverter('questionnaire', class: 'App\Entity\Questionnaire', options: ['mapping' => ['id' => 'id']])]
     public function delete(Questionnaire $questionnaire, Request $request): RedirectResponse
     {
+        $this->denyUnlessActionTokenValid($request);
+
         if (!$this->securityService->checkAdminOfOwner($this->getUser(), $questionnaire)) {
             return $this->redirectToRoute('dashboard');
         }

@@ -19,10 +19,7 @@
                 </div>
             </div>
             <div>
-                <a href="{{ path('team_dsb_remove', {'id':data.id}) }}"
-                   class="btn btn-danger">
-                    {% trans from 'general' %}remove{% endtrans %}
-                </a>
+                {{ include('base/__actionButton.html.twig', {'action': path('team_dsb_remove', {'id': data.id}), 'label': 'remove'|trans({}, 'general'), 'class': 'btn btn-danger'}) }}
             </div>
         {% else %}
             <div class="card-outlined mb-5 text-sm">

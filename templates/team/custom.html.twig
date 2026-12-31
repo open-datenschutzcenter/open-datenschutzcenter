@@ -80,9 +80,7 @@
                                             </a>
                                         {% endif %}
                                         {% if currentTeam == d.object.team %}
-                                            <a href="{{ d.deactivate }}" class="text-danger">
-                                                {% trans from 'general' %}delete{% endtrans %}
-                                            </a>
+                                            {{ include('base/__actionButton.html.twig', {'action': d.deactivate, 'label': 'delete'|trans({}, 'general')}) }}
                                         {% else %}
                                             {{ include('team/__togglePresetIgnore.html.twig',{'preset':d.object,'team':currentTeam}) }}
                                         {% endif %}

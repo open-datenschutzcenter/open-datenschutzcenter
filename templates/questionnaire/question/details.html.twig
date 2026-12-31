@@ -29,6 +29,6 @@
     </div>
     <div>
         <a class="btn" href="{{ path('question_edit', {'id': question.id}) }}">{% trans from 'general' %}edit{% endtrans %}</a>
-        <a class="btn btn-danger" href="{{ path('question_delete', {'id': question.id}) }}">{% trans from 'general' %}remove{% endtrans %}</a>
+        {{ include('base/__actionButton.html.twig', {'action': path('question_delete', {'id': question.id}), 'label': 'remove'|trans({}, 'general'), 'class': 'btn btn-danger'}) }}
     </div>
 {% endblock %}

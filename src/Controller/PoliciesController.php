@@ -100,7 +100,7 @@ class PoliciesController extends BaseController
         return $this->redirectToRoute('policies');
     }
 
-    #[Route(path: '/policy/disable', name: 'policy_disable')]
+    #[Route(path: '/policy/disable', name: 'policy_disable', methods: ['POST'])]
     public function disable(
         Request            $request,
         SecurityService    $securityService,
@@ -109,6 +109,8 @@ class PoliciesController extends BaseController
         PoliciesRepository $policiesRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
         $policy = $policiesRepository->find($request->get('id'));

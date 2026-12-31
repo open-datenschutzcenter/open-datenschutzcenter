@@ -25,6 +25,7 @@ class TeamSeparationTest extends FunctionalTestCase
     {
         $content = $this->teamContent($this->alpha, $this->owner);
         $this->loginAs($this->stranger);
+        $token = $this->actionToken();
 
         foreach ([
             '/kontakt/disable?id=%d' => 'kontakt', '/vvt/disable?id=%d' => 'process', '/tom/disable?id=%d' => 'tom',
@@ -32,14 +33,14 @@ class TeamSeparationTest extends FunctionalTestCase
             '/task/disable?id=%d' => 'task', '/report/delete?id=%d' => 'report',
         ] as $action => $name) {
             $before = $content[$name]->getActiv();
-            $this->get(sprintf($action, $content[$name]->getId()));
+            $this->post(sprintf($action, $content[$name]->getId()), ['_token' => $token]);
             self::assertEquals($before, $this->reload($content[$name])->getActiv(), $action);
         }
         foreach ([
             '/software/config/delete?config=%d' => 'config', '/questionnaire/delete/%d' => 'questionnaire',
             '/questionnaire/question/delete/%d' => 'question',
         ] as $action => $name) {
-            $this->get(sprintf($action, $content[$name]->getId()));
+            $this->post(sprintf($action, $content[$name]->getId()), ['_token' => $token]);
             self::assertNotNull($this->reload($content[$name]), $action);
         }
     }
@@ -51,11 +52,12 @@ class TeamSeparationTest extends FunctionalTestCase
         $default = $this->fixtures->create(VVTPersonen::class, ['team' => null, 'activ' => true]);
         $status = $this->fixtures->create(VVTStatus::class, ['team' => $this->alpha, 'activ' => true, 'network' => false]);
         $this->loginAs($this->stranger);
+        $token = ['_token' => $this->actionToken()];
 
-        $this->get('/team_abteilungen/deaktivieren?id=' . $department->getId());
+        $this->post('/team_abteilungen/deaktivieren?id=' . $department->getId(), $token);
         self::assertTrue((bool)$this->reload($department)->getActiv());
         foreach ([$people, $default] as $preset) {
-            $this->get('/team_custom/deaktivieren?type=1&id=' . $preset->getId());
+            $this->post('/team_custom/deaktivieren?type=1&id=' . $preset->getId(), $token);
             self::assertTrue((bool)$this->reload($preset)->getActiv());
             self::assertSame(302, $this->get('/team_custom/create?type=1&id=' . $preset->getId()));
         }
@@ -67,7 +69,10 @@ class TeamSeparationTest extends FunctionalTestCase
     public function testMembersOfOtherTeamsKeepTheirAcademy(): void
     {
         $this->loginAs($this->stranger);
-        $this->get(sprintf('/team_mitglieder/remove?memberId=%d&teamId=%d&type=academy', $this->owner->getId(), $this->beta->getId()));
+        $this->post(
+            sprintf('/team_mitglieder/remove?memberId=%d&teamId=%d&type=academy', $this->owner->getId(), $this->beta->getId()),
+            ['_token' => $this->actionToken()],
+        );
         self::assertSame($this->alpha->getId(), $this->reload($this->owner)->getAkademieUser()?->getId());
     }
 
@@ -122,5 +127,14 @@ class TeamSeparationTest extends FunctionalTestCase
         unlink($file);
         self::assertStringContainsString('Eigen Beta', $document);
         self::assertStringNotContainsString('Geheim Alpha', $document);
+    }
+
+    private function actionToken(): string
+    {
+        // Any page with a button provides the token of the logged in user.
+        $task = $this->fixtures->create(\App\Entity\Task::class, ['team' => $this->em->find(Team::class, $this->beta->getId()), 'user' => $this->em->find(User::class, $this->stranger->getId()), 'activ' => 1]);
+        self::assertSame(200, $this->get('/task/edit?id=' . $task->getId()));
+
+        return $this->client->getCrawler()->filter('form.action-form input[name=_token]')->attr('value');
     }
 }

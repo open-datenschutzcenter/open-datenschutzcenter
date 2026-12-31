@@ -207,7 +207,10 @@
             const close_dialog = document.querySelectorAll('[data-close]')
 
             function DialogClicks(DialogClickEvent) {
-                const clickTarget = DialogClickEvent.currentTarget;
+                const clickTarget = DialogClickEvent.target.closest('[data-type="dialogs"]');
+                if (!clickTarget) {
+                    return;
+                }
                 const DialogId = clickTarget.getAttribute("data-target");
                 const activeDialog = document.querySelector(DialogId);
                 activeDialog.classList.add("show");
@@ -221,9 +224,8 @@
                 body.style.overflow = "auto";
             }
 
-            for ( let i = 0; i < set_dialogs.length; i++) {
-                set_dialogs[i].addEventListener("click", DialogClicks);
-            }
+            // On the document, so that it also works for table rows that are only shown on a later page.
+            document.addEventListener("click", DialogClicks);
             for ( let j = 0; j < close_dialog.length; j++) {
                 close_dialog[j].addEventListener("click", DialogCloses);
             }

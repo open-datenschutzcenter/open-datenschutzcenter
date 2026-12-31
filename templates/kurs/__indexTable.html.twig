@@ -29,7 +29,7 @@
                                 <a href="{{ path('akademie_kurs_edit',{'id':kurs.id}) }}"> {% trans from 'general' %}edit{% endtrans %}</a>
                             {% endif %}
                             {% if kurs.isDeletable %}
-                                <a class="text-danger" href="{{ path('kurs_deaktivieren',{'id':kurs.id}) }}">{% trans from 'general' %}delete{% endtrans %}</a>
+                                {{ include('base/__actionButton.html.twig', {'action': path('kurs_deaktivieren', {'id': kurs.id}), 'label': 'delete'|trans({}, 'general')}) }}
                             {% endif %}
                         </td>
                     </tr>

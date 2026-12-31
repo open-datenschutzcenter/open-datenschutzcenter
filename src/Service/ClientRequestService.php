@@ -148,7 +148,8 @@ class ClientRequestService
     {
         try {
             $clientRequest = new ClientRequest();
-            $clientRequest->setUuid(uniqid('', true));
+            // Confirms the e-mail address and is the ticket id, so it must not be predictable.
+            $clientRequest->setUuid(bin2hex(random_bytes(12)));
             $clientRequest->setOpen(true);
             $clientRequest->setCreatedAt(new DateTime());
             $clientRequest->setEmailValid(false);

@@ -9,6 +9,7 @@ use App\Form\Type\ClientRequestInternalType;
 use App\Form\Type\ClientRequestType;
 use App\Form\Type\ClientRequestViewType;
 use App\Repository\ClientRequestRepository;
+use App\Service\ClientPasswordHasher;
 use App\Service\ClientRequestService;
 use App\Service\CurrentTeamService;
 use App\Service\NotificationService;
@@ -188,23 +189,25 @@ class ClientRequestController extends BaseController
         Team                    $team,
         Request                 $request,
         ClientRequestRepository $clientRequestRepository,
+        ClientPasswordHasher    $passwordHasher,
     ): Response
     {
         $form = $this->createForm(ClientRequestViewType::class);
         $form->handleRequest($request);
-        $errors = array();
         if ($form->isSubmitted() && $form->isValid()) {
             $search = $form->getData();
-            $pass = sha1($search['password']);
             $clientRequest = $clientRequestRepository->findOneBy([
                 'uuid' => $search['uuid'],
                 'email' => $search['email'],
-                'password' => $pass,
                 'team' => $team,
                 'open' => true
             ]);
 
-            if (count($errors) == 0 && $clientRequest) {
+            if ($clientRequest && $passwordHasher->verify($clientRequest->getPassword(), $search['password'])) {
+                if ($passwordHasher->needsRehash($clientRequest->getPassword())) {
+                    $clientRequest->setPassword($passwordHasher->hash($search['password']));
+                    $this->em->flush();
+                }
                 return $this->redirectToRoute('client_show', ['slug' => $team->getSlug(), 'token' => $clientRequest->getToken()]);
             }
             $this->addErrorMessage($this->translator->trans(id: 'login.error.retry', domain: 'client_request'));
@@ -298,6 +301,7 @@ class ClientRequestController extends BaseController
         Team                 $team,
         ClientRequestService $clientRequestService,
         NotificationService  $notificationService,
+        ClientPasswordHasher $passwordHasher,
     ): Response
     {
         $form = $clientRequestService->newRequest($team);
@@ -306,7 +310,7 @@ class ClientRequestController extends BaseController
         $errors = array();
         if ($form->isSubmitted() && $form->isValid()) {
             $clientRequest = $form->getData();
-            $clientRequest->setPassword(sha1($clientRequest->getPassword()));
+            $clientRequest->setPassword($passwordHasher->hash($clientRequest->getPassword()));
 
             $errors = $validator->validate($clientRequest);
             if (count($errors) == 0) {

@@ -16,7 +16,7 @@
                     </div>
                     <div>
                         <a href="{{ path('team_abteilungen', {'id':d.id}) }}" >{% trans from 'general' %}edit{% endtrans %}</a>
-                        <a href="{{ path('team_abteilungen_deativate', {'id':d.id}) }}" class="text-danger">{% trans from 'general' %}delete{% endtrans %}</a>
+                        {{ include('base/__actionButton.html.twig', {'action': path('team_abteilungen_deativate', {'id': d.id}), 'label': 'delete'|trans({}, 'general')}) }}
                     </div>
                 </li>
             {% endfor %}

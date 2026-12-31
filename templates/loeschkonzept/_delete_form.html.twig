@@ -1,5 +1,5 @@
 {% trans_default_domain 'loeschkonzept' %}
-<form method="post" action="{{ path('app_loeschkonzept_delete', {'id': loeschkonzept.id}) }}" onsubmit="return confirm({% trans %}confirmAction{% endtrans %});">
+<form method="post" action="{{ path('app_loeschkonzept_delete', {'id': loeschkonzept.id}) }}">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ loeschkonzept.id) }}">
     <button class="btn btn-danger" type="submit">{% trans from 'general' %}delete{% endtrans %}</button>
 </form>

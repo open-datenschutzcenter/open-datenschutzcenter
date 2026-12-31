@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class BaseController extends AbstractController
@@ -22,6 +23,15 @@ class BaseController extends AbstractController
     protected function addErrorMessage(string $message): void
     {
         $this->addFlash('error', $message);
+    }
+
+    /** For actions that are started with templates/base/__actionButton.html.twig. */
+    protected function denyUnlessActionTokenValid(Request $request): void
+    {
+        $token = $request->request->get('_token');
+        if (!is_string($token) || !$this->isCsrfTokenValid('action', $token)) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
     }
 
     protected function setBackButton(string $url): void

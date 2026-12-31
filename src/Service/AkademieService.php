@@ -37,22 +37,24 @@ class AkademieService
 
     public function addUser(AkademieKurse $kurs, $daten): void
     {
-        $participation = (new Participation())
-            ->setState(ParticipationStateTypes::$ASSIGNED)
-            ->setQuestionnaire($kurs->getQuestionnaire());
-
-        $buchung = new AkademieBuchungen();
-        $buchung->setKurs($kurs);
-        $buchung->setAbgeschlossen(false);
-        $buchung->setVorlage($daten['wiedervorlage']);
-        $buchung->setZugewiesen($daten['zugewiesen']);
-        $buchung->setInvitation(false);
-        $buchung->addParticipation($participation);
-
-        $this->em->persist($participation);
-
         foreach ($daten['user'] as $user) {
+            $buchung = new AkademieBuchungen();
+            $buchung->setKurs($kurs);
+            $buchung->setAbgeschlossen(false);
+            $buchung->setVorlage($daten['wiedervorlage']);
+            $buchung->setZugewiesen($daten['zugewiesen']);
+            $buchung->setInvitation(false);
             $buchung->setUser($user);
+
+            // Courses from older versions have no questionnaire.
+            if ($kurs->getQuestionnaire()) {
+                $participation = (new Participation())
+                    ->setState(ParticipationStateTypes::$ASSIGNED)
+                    ->setQuestionnaire($kurs->getQuestionnaire());
+                $buchung->addParticipation($participation);
+                $this->em->persist($participation);
+            }
+
             $this->em->persist($buchung);
             $this->em->flush();
             if ($daten['invite'] === true) {

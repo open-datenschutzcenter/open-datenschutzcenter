@@ -58,7 +58,7 @@ class TeamMemberController extends BaseController
         ]);
     }
 
-    #[Route(path: '/team_mitglieder/admin', name: 'team_mitglieder_admin')]
+    #[Route(path: '/team_mitglieder/admin', name: 'team_mitglieder_admin', methods: ['POST'])]
     public function adminToggle(
         Request                $request,
         SecurityService        $securityService,
@@ -68,6 +68,8 @@ class TeamMemberController extends BaseController
         CurrentTeamService     $currentTeamService,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $teamId = $request->get('teamId');
         $team = $teamId ? $teamRepository->find($teamId) : $currentTeamService->getCurrentAdminTeam($user);
@@ -148,7 +150,7 @@ class TeamMemberController extends BaseController
         ]);
     }
 
-    #[Route(path: '/team_dsb/remove', name: 'team_dsb_remove')]
+    #[Route(path: '/team_dsb/remove', name: 'team_dsb_remove', methods: ['POST'])]
     public function dsbRemove(
         Request                $request,
         SecurityService        $securityService,
@@ -157,6 +159,8 @@ class TeamMemberController extends BaseController
         CurrentTeamService     $currentTeamService,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
 
@@ -262,7 +266,7 @@ class TeamMemberController extends BaseController
         ]);
     }
 
-    #[Route(path: '/team_mitglieder/remove', name: 'team_mitglieder_remove')]
+    #[Route(path: '/team_mitglieder/remove', name: 'team_mitglieder_remove', methods: ['POST'])]
     public function mitgliederRemove(
         Request                $request,
         SecurityService        $securityService,
@@ -272,6 +276,8 @@ class TeamMemberController extends BaseController
         CurrentTeamService     $currentTeamService,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $teamId = $request->get('teamId');
         $team = $teamId ? $teamRepository->find($teamId) : $currentTeamService->getCurrentAdminTeam($user);

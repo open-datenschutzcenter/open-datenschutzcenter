@@ -39,7 +39,7 @@ class AkademieController extends BaseController
         $today = new DateTime();
         $buchung = $academyBillingRepository->find($request->get('kurs'));
 
-        if (!$securityService->teamCheck($team) || $buchung->getUser() !== $this->getUser()) {
+        if (!$securityService->teamCheck($team) || $buchung?->getUser() !== $this->getUser()) {
             return $this->redirectToRoute('akademie');
         }
 
@@ -73,7 +73,7 @@ class AkademieController extends BaseController
         }
 
         //Abfrage, ob der Kurs abgeschlossen ist
-        if ($billing->getParticipations()[0]->isPassed()) {
+        if ($billing->getParticipations()[0]?->isPassed()) {
             // Retrieve the HTML generated in our twig file
             $html = $this->renderView('bericht/zertifikatAkademie.html.twig', [
                 'daten' => $billing,
@@ -101,7 +101,7 @@ class AkademieController extends BaseController
         $today = new DateTime();
         $buchung = $academyBillingRepository->findOneBy(['finishedID' => $request->get('id')]);
 
-        if (!$securityService->teamCheck($team) || $buchung->getUser() !== $this->getUser()) {
+        if (!$securityService->teamCheck($team) || $buchung?->getUser() !== $this->getUser()) {
             return $this->redirectToRoute('akademie');
         }
 

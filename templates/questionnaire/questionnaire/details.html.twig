@@ -37,9 +37,7 @@
                     <a href="{{ path('question_edit', {'id': questionnaireQuestion.question.id}) }}">
                         {% trans from 'general' %}edit{% endtrans %}
                     </a>
-                    <a href="{{ path('question_delete', {'id': questionnaireQuestion.question.id}) }}" class="text-danger">
-                        {% trans from 'general' %}remove{% endtrans %}
-                    </a>
+                    {{ include('base/__actionButton.html.twig', {'action': path('question_delete', {'id': questionnaireQuestion.question.id}), 'label': 'remove'|trans({}, 'general')}) }}
                 </td>
             </tr>
         {% endfor %}

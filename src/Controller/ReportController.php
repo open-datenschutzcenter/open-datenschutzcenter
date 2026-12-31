@@ -65,7 +65,7 @@ class ReportController extends BaseController
         ]);
     }
 
-    #[Route(path: '/report/delete', name: 'report_delete')]
+    #[Route(path: '/report/delete', name: 'report_delete', methods: ['POST'])]
     public function deleteReport(
         Request            $request,
         SecurityService    $securityService,
@@ -73,6 +73,8 @@ class ReportController extends BaseController
         ReportRepository   $reportRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
         $report = $reportRepository->find($request->get('id'));

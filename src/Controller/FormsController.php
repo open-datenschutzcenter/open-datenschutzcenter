@@ -98,7 +98,7 @@ class FormsController extends BaseController
         return $this->redirectToRoute('forms');
     }
 
-    #[Route(path: '/forms/disable', name: 'forms_disable')]
+    #[Route(path: '/forms/disable', name: 'forms_disable', methods: ['POST'])]
     public function disable(
         Request            $request,
         SecurityService    $securityService,
@@ -107,6 +107,8 @@ class FormsController extends BaseController
         FormsRepository    $formsRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
         $forms = $formsRepository->find($request->get('id'));

@@ -99,7 +99,7 @@ class KontaktController extends BaseController
         return $this->redirectToRoute('kontakt');
     }
 
-    #[Route(path: '/kontakt/disable', name: 'kontakt_disable')]
+    #[Route(path: '/kontakt/disable', name: 'kontakt_disable', methods: ['POST'])]
     public function disable(
         Request            $request,
         SecurityService    $securityService,
@@ -108,6 +108,8 @@ class KontaktController extends BaseController
         KontakteRepository $contactRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
         $kontakt = $contactRepository->find($request->get('id'));

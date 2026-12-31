@@ -25,9 +25,7 @@
             </div>
             <div>
                 {% if software.team in app.user.adminRoles %}
-                    <a href="{{ path('software_config_delete',{'config':c.id}) }}" class="text-danger">
-                        {% trans %}config.delete{% endtrans %}
-                    </a>
+                    {{ include('base/__actionButton.html.twig', {'action': path('software_config_delete', {'config': c.id}), 'label': 'config.delete'|trans}) }}
                 {% endif %}
             </div>
         </li>

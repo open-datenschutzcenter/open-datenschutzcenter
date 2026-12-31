@@ -100,7 +100,7 @@ class TomController extends BaseController
         return $this->redirectToRoute('tom');
     }
 
-    #[Route(path: '/tom/disable', name: 'tom_disable')]
+    #[Route(path: '/tom/disable', name: 'tom_disable', methods: ['POST'])]
     public function disable(
         Request            $request,
         SecurityService    $securityService,
@@ -109,6 +109,8 @@ class TomController extends BaseController
         TomRepository      $tomRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
         $tom = $tomRepository->find($request->get('id'));

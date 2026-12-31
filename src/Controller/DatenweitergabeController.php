@@ -177,7 +177,7 @@ class DatenweitergabeController extends BaseController
         return $this->redirectToRoute('auftragsverarbeitung');
     }
 
-    #[Route(path: '/datenweitergabe/disable', name: 'datenweitergabe_disable')]
+    #[Route(path: '/datenweitergabe/disable', name: 'datenweitergabe_disable', methods: ['POST'])]
     public function disableDatenweitergabe(
         Request                   $request,
         SecurityService           $securityService,
@@ -186,6 +186,8 @@ class DatenweitergabeController extends BaseController
         DatenweitergabeRepository $dataTransferRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
         $daten = $dataTransferRepository->find($request->get('id'));
