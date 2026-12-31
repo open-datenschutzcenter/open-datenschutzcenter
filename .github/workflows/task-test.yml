@@ -22,3 +22,13 @@ jobs:
 
       - name: Run script
         run: vendor/bin/phpstan analyse
+
+      - name: Check templates and services
+        env:
+          APP_ENV: test
+        run: |
+          php bin/console lint:twig templates
+          php bin/console lint:container
+
+      - name: Run tests
+        run: vendor/bin/phpunit

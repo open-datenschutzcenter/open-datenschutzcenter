@@ -39,7 +39,7 @@
 
     <div class="card-filled mb-5">
         <b>{% trans %}internalAnnotation{% endtrans %}:</b><br>
-        {{ data.notes ? data.notes|raw : '-' }}
+        {{ data.notes ? data.notes|default('')|sanitize_html : '-' }}
     </div>
 
     <h2>{% trans from 'general' %}comments{% endtrans %}</h2>

@@ -1,0 +1,81 @@
+{
+  "realm": "odc",
+  "enabled": true,
+  "sslRequired": "none",
+  "roles": {
+    "client": {
+      "odc": [
+        {
+          "name": "odc-super-admin"
+        }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "odc",
+      "enabled": true,
+      "secret": "test",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "http://localhost:8001/*"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "claim.name": "resource_access.${client_id}.roles",
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "access.token.claim": "true",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "chef@test.local",
+      "email": "chef@test.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Chef",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "test",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "odc": [
+          "odc-super-admin"
+        ]
+      }
+    },
+    {
+      "username": "nutzer@test.local",
+      "email": "nutzer@test.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Nutzer",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "test",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {}
+    }
+  ]
+}

@@ -2,11 +2,9 @@ name: Create Release
 env:
   GITHUB_TOKEN: ${{ secrets.token }}
 
+# Started by hand (Actions > Create Release > Run workflow), so that a merge never publishes a release.
 on:
-  push:
-    branches:
-      - main
-      - master
+  workflow_dispatch:
 
 jobs:
   version:
@@ -35,6 +33,8 @@ jobs:
     needs:
       - artifact
       - version
+    permissions:
+      contents: write
     uses: ./.github/workflows/task-release.yml
     with:
       version: ${{ needs.version.outputs.version }}

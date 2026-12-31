@@ -13,8 +13,8 @@
         body.notificationNew
     {% endtrans %}
     {% trans with {
-        '{teamName}': data.team.name
-        '{teamEmail}': data.team.email
+        '{teamName}': data.team.name,
+        '{teamEmail}': data.team.email,
         '{teamPhone}': data.team.telefon
     } | raw %}
         salutation.signature.html

@@ -16,7 +16,7 @@
     {% trans %}reference{% endtrans %}: {{ d.reference }}
 </p>
 <p>
-    {{ d.scope|raw }}
+    {{ d.scope|default('')|sanitize_html }}
 </p>
 
 <p>
@@ -27,26 +27,26 @@
 
 <p>
     <b>{% trans %}risks{% endtrans %}:</b><br>
-    {{ d.risk|raw }}
+    {{ d.risk|default('')|sanitize_html }}
 </p>
 
 <p>
     <b>{% trans %}referring{% endtrans %}:</b> <br>
-    {{ d.foundation|raw }}
+    {{ d.foundation|default('')|sanitize_html }}
 </p>
 
 <p>
     <b>{% trans %}protectiveMeasure{% endtrans %}:</b> <br>
-    {{ d.protection|raw }}
+    {{ d.protection|default('')|sanitize_html }}
 </p>
 
 <p>
-    {{ d.consequences|raw }}
+    {{ d.consequences|default('')|sanitize_html }}
 </p>
 
 <p style="margin-bottom: 60px">
     <b>{% trans %}clue{% endtrans %}:</b><br>
-    {{ d.notes|raw }}
+    {{ d.notes|default('')|sanitize_html }}
 </p>
 
 <table style="table-layout:fixed; width: 100%">

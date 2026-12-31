@@ -1,0 +1,55 @@
+# Testumgebung mit Testdaten. Anleitung: docker/test/README.md
+# Nicht für echte Daten verwenden: Die Passwörter stehen offen in dieser Datei.
+name: odc-test
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: test
+      MARIADB_DATABASE: odc
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  keycloak:
+    image: keycloak/keycloak:26.0
+    command: start-dev --import-realm --http-port=8081
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./docker/test/realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports:
+      - "127.0.0.1:8001:8001"
+      - "127.0.0.1:8081:8081"
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/test/Dockerfile
+    # Shares the network with Keycloak, so that localhost:8081 works in the browser and in the app.
+    network_mode: "service:keycloak"
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    environment:
+      APP_ENV: prod
+      APP_SCHEME: http
+      APP_SECRET: nur-fuer-die-testumgebung
+      DATABASE_URL: mysql://root:test@db:3306/odc?serverVersion=mariadb-10.11.0
+      MAILER_DSN: "null://null"
+      OAUTH_KEYCLOAK_CLIENT_ID: odc
+      OAUTH_KEYCLOAK_CLIENT_SECRET: test
+      OAUTH_KEYCLOAK_SERVER: http://localhost:8081
+      OAUTH_KEYCLOAK_REALM: odc
+      TEST_URL: http://localhost:8001
+    volumes:
+      - test_data:/var/www/html/data
+      - test_key:/var/www/html/secretStorage
+
+volumes:
+  test_data:
+  test_key:

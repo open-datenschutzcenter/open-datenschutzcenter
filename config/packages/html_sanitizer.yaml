@@ -1,0 +1,12 @@
+# Used by the `sanitize_html` Twig filter for all rich text that users can enter.
+framework:
+    html_sanitizer:
+        sanitizers:
+            default:
+                allow_safe_elements: true
+                allow_relative_links: true
+                allowed_link_schemes: ['http', 'https', 'mailto', 'tel']
+                # Only embedded images: external ones would be loaded from foreign servers.
+                allowed_media_schemes: ['data']
+                # The library truncates after 20000 characters by default. Never cut off documentation texts.
+                max_input_length: -1

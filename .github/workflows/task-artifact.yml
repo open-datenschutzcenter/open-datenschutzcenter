@@ -12,7 +12,7 @@ jobs:
         uses: php-actions/composer@v6
         with:
           php_version: ${{ vars.PHP_VERSION }}
-          php_extensions: ldap xsl zip
+          php_extensions: gd ldap xsl zip
 
       - name: Install NPM Packages
         uses: actions/setup-node@v4

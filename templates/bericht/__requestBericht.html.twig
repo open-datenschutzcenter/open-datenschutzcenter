@@ -51,13 +51,13 @@
         <td>
             {% trans from 'general' %}description{% endtrans %}
         </td>
-        <td>{{ d.description|raw }}</td>
+        <td>{{ d.description|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>
             {% trans %}internalNotice{% endtrans %}
         </td>
-        <td>{{ d.notes|raw }}</td>
+        <td>{{ d.notes|default('')|sanitize_html }}</td>
     </tr>
     <tr>
         <td>

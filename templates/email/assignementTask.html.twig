@@ -17,7 +17,7 @@
         Aufgabe: {{ assign }}
     </b>
     <b>
-        {{ data.task|raw }}
+        {{ data.task|default('')|sanitize_html }}
     </b>
     <spacer size="16"></spacer>
     <p>
