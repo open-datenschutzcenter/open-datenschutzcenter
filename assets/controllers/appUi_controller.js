@@ -47,7 +47,7 @@ export default class extends Controller {
 
     loadContentModal(event) {
         event.preventDefault();
-        const url = event.target.getAttribute('href');
+        const url = event.currentTarget.getAttribute('href');
         const modal = document.getElementById('modal-remote-content');
         const contentContainer = modal.querySelector('.modal-inner');
         contentContainer.innerHTML = '<p class="p-10 italic">Loading ...</p>'
