@@ -87,6 +87,14 @@ Alle Dokumente können über Formulare erfasst werden. Die Datenwerden in einer 
 # Schnellstart
 Um Ihnen den Einstieg zu erleichtern, stellen wir ein Docker-Image sowie eine Docker-Compose-Datei zur Verfügung. Mit diesen Werkzeugen können Sie die aktuelle stabile Version des ODC schnell installieren und testen.
 
+Das Docker-Image erscheint ab Version 4.1.0 unter einer neuen Adresse:
+
+```yaml
+image: ghcr.io/open-datenschutzcenter/open-datenschutzcenter:latest
+```
+
+Bestehende Installationen mit `git.h2-invent.com/datenschutzcenter/application` müssen diese Zeile in ihrer Docker-Compose-Datei einmal anpassen. Unter der alten Adresse erscheinen keine neuen Versionen mehr.
+
 Für detaillierte Anleitungen besuchen Sie bitte unser [Wiki](https://github.com/H2-invent/open-datenschutzcenter/wiki/Get-Started).
 
 Das bereitgestellte Docker-Compose-File installiert das ODC im Produktionsmodus und über HTTP. Bitte beachten Sie: Es werden keine TLS-Zertifikate eingerichtet. Diese Installation sollte daher ausschließlich intern oder hinter einem Reverse Proxy mit TLS-Terminierung betrieben werden.

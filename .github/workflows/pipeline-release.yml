@@ -43,13 +43,13 @@ jobs:
   docker:
     needs:
       - version
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/task-docker.yml
     with:
-      reponame: 'git.h2-invent.com/datenschutzcenter/application'
+      reponame: 'ghcr.io/open-datenschutzcenter/open-datenschutzcenter'
       version: ${{ needs.version.outputs.version }}
       dockerfile_path: './Dockerfile'
       directory: '.'
-      tags: 'git.h2-invent.com/datenschutzcenter/application:${{ needs.version.outputs.version }},git.h2-invent.com/datenschutzcenter/application:latest'
-    secrets:
-      docker_password: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
-      docker_username: ${{ secrets.DOCKER_REGISTRY_USERNAME }}
+      tags: 'ghcr.io/open-datenschutzcenter/open-datenschutzcenter:${{ needs.version.outputs.version }},ghcr.io/open-datenschutzcenter/open-datenschutzcenter:latest'

@@ -34,7 +34,7 @@ LABEL version="${VERSION}" \
     org.opencontainers.image.license="AGPLv3" \
     org.opencontainers.image.vendor="H2 invent GmbH" \
     org.opencontainers.image.authors="Andreas Holzmann <support@h2-invent.com>" \
-    org.opencontainers.image.source="https://github.com/h2-invent/open-datenschutzcenter" \
+    org.opencontainers.image.source="https://github.com/open-datenschutzcenter/open-datenschutzcenter" \
     org.opencontainers.image.documentation="https://open-datenschutzcenter.de" \
     org.opencontainers.image.url="https://open-datenschutzcenter.de"
 
