@@ -7,10 +7,10 @@ use App\Entity\Question;
 use App\Entity\Questionnaire;
 use App\Entity\QuestionnaireQuestion;
 use App\Entity\Team;
-use App\Entity\User;
 use App\Form\Type\Questionnaire\QuestionnaireType;
 use App\Repository\QuestionnaireRepository;
 use App\Service\CurrentTeamService;
+use App\Service\SecurityService;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use Symfony\Component\Form\FormInterface;
@@ -18,7 +18,6 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route(path: '/questionnaire', name: 'questionnaire')]
@@ -29,7 +28,8 @@ class QuestionnaireController extends BaseController
     public function __construct(
         private EntityManagerInterface $em,
         private CurrentTeamService     $currentTeamService,
-        private TranslatorInterface $translator
+        private TranslatorInterface $translator,
+        private SecurityService        $securityService,
     )
     {
     }
@@ -39,6 +39,11 @@ class QuestionnaireController extends BaseController
         Request $request,
     ): Response
     {
+        $team = $this->currentTeamService->getCurrentTeam($this->getUser());
+        if (!$this->securityService->adminCheck($this->getUser(), $team)) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         $this->setBackButton($this->generateUrl('akademie_admin') . '#tab-questionnaire');
         $form = $this->createForm(QuestionnaireType::class);
         $error = false;
@@ -46,7 +51,7 @@ class QuestionnaireController extends BaseController
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
-            $questionnaire = $this->handleForm($form);
+            $questionnaire = $this->handleForm($form, $team);
 
             if ($questionnaire !== null) {
                 return $this->redirectToRoute('question_create', ['id' => $questionnaire->getId()]);
@@ -72,6 +77,10 @@ class QuestionnaireController extends BaseController
         Request       $request,
     ): Response
     {
+        if (!$this->securityService->checkAdminOfOwner($this->getUser(), $questionnaire)) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         $this->setBackButton($this->generateUrl('akademie_admin') . '#tab-questionnaire');
 
         $form = $this->createForm(QuestionnaireType::class, $questionnaire);
@@ -79,7 +88,7 @@ class QuestionnaireController extends BaseController
         $form->handleRequest($request);
 
         if($form->isSubmitted()){
-            $success = $this->handleForm($form);
+            $success = $this->handleForm($form, $questionnaire->getTeam());
 
             if($success){
                 $this->addSuccessMessage($this->translator->trans(id: 'save.changesSuccessful', domain: 'general'));
@@ -99,8 +108,12 @@ class QuestionnaireController extends BaseController
 
     #[Route(path: '/delete/{id}', name: '_delete', methods: ['GET', 'POST'])]
     #[ParamConverter('questionnaire', class: 'App\Entity\Questionnaire', options: ['mapping' => ['id' => 'id']])]
-    public function delete(Questionnaire $questionnaire): RedirectResponse
+    public function delete(Questionnaire $questionnaire, Request $request): RedirectResponse
     {
+        if (!$this->securityService->checkAdminOfOwner($this->getUser(), $questionnaire)) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         if (!$questionnaire->isDeletable()) {
             throw $this->createNotFoundException();
         }
@@ -129,6 +142,10 @@ class QuestionnaireController extends BaseController
     #[ParamConverter('questionnaire', class: 'App\Entity\Questionnaire', options: ['mapping' => ['id' => 'id']])]
     public function details(Questionnaire $questionnaire): Response
     {
+        if (!$this->securityService->checkAdminOfOwner($this->getUser(), $questionnaire)) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         $this->setBackButton($this->generateUrl('akademie_admin') . '#tab-questionnaire');
 
         return $this->render(
@@ -147,6 +164,13 @@ class QuestionnaireController extends BaseController
         Questionnaire $questionnaire,
     ): RedirectResponse
     {
+        // A new question has no questionnaire yet, any other one must belong to the same team.
+        $otherTeam = $question->getQuestionnaire()?->getTeam();
+        if (!$this->securityService->checkAdminOfOwner($this->getUser(), $questionnaire)
+            || ($otherTeam !== null && $otherTeam !== $questionnaire->getTeam())) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         $latestStep = 0;
         foreach ($questionnaire->getQuestionnaireQuestions() as $questionnaireQuestion) {
             if ($latestStep < $questionnaireQuestion->getStep()) {
@@ -165,7 +189,7 @@ class QuestionnaireController extends BaseController
         return $this->redirectToRoute('questionnaire_details', ['id' => $questionnaire->getId()]);
     }
 
-    private function handleForm(FormInterface $form): ?Questionnaire
+    private function handleForm(FormInterface $form, Team $team): ?Questionnaire
     {
         if (!$form->isValid()) {
             return null;
@@ -173,19 +197,11 @@ class QuestionnaireController extends BaseController
 
         /** @var Questionnaire $questionnaire */
         $questionnaire = $form->getData();
-        $questionnaire->setTeam($this->getCurrentTeam());
+        $questionnaire->setTeam($team);
 
         $this->em->persist($questionnaire);
         $this->em->flush();
 
         return $questionnaire;
-    }
-
-    private function getCurrentTeam(): Team
-    {
-        /** @var User&UserInterface $user */
-        $user = $this->getUser();
-
-        return $this->currentTeamService->getCurrentTeam($user);
     }
 }

@@ -15,6 +15,7 @@ parameters:
     KEYCLOAK_SECRET: '%env(OAUTH_KEYCLOAK_CLIENT_SECRET)%'
     KEYCLOAK_ID: '%env(OAUTH_KEYCLOAK_CLIENT_ID)%'
     superAdminRole: '%env(superAdminRole)%'
+    auditTemplateTeam: '%env(default::AUDIT_TEMPLATE_TEAM)%'
     group_api_user_id: '%env(default::GROUP_API_USER_ID)%'
     group_api_roles: '%env(default::csv:GROUP_API_ROLES)%'
     group_api_grant_admin: '%env(bool:default::GROUP_API_GRANT_ADMIN)%'

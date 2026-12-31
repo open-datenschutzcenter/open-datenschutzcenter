@@ -41,7 +41,7 @@ class SecurityService
     {
     }
 
-    public function adminCheck(User $user, Team $team): bool
+    public function adminCheck(User $user, ?Team $team): bool
     {
         if (!$this->teamCheck($team)) {
             return false;
@@ -91,7 +91,7 @@ class SecurityService
         }
 
         //Sicherheitsfunktion, dass nur eigene Daten bearbeitet werden können
-        if (!in_array($team, $data->getTeam()->toarray())) {
+        if ($data === null || !in_array($team, $data->getTeam()->toarray())) {
             $message = [
                 'typ' => 'LOGIN',
                 'error' => true,
@@ -126,7 +126,7 @@ class SecurityService
         }
 
         //Sicherheitsfunktion, dass nur eigene Daten bearbeitet werden können
-        if ($team !== $data->getTeam()) {
+        if ($data === null || $team !== $data->getTeam()) {
             $this->logAccessDenied($team);
             return false;
         }
@@ -134,9 +134,37 @@ class SecurityService
         return true;
     }
 
+    /**
+     * Objects without a team are defaults for everyone. Objects of a parent team can be seen, because
+     * inherited processes link to them, but they can only be changed by the team they belong to.
+     */
+    public function checkTeamMayView(?Team $team, ?Team $owner): bool
+    {
+        if (!$this->teamCheck($team)) {
+            return false;
+        }
+
+        if ($owner === null || in_array($owner, $this->teamRepository->getPath($team), true)) {
+            return true;
+        }
+
+        $this->logAccessDenied($team);
+        return false;
+    }
+
+    /** Defaults without a team belong to everyone and are therefore not changed by a single team. */
+    public function checkAdminOfOwner(User $user, ?object $data): bool
+    {
+        return $data !== null && $this->adminCheck($user, $data->getTeam());
+    }
+
     public function checkTeamAccessToData($team, $data): bool
     {
-        $teamPath = $team ? $this->teamRepository->getPath($team) : null;
+        if (!$this->teamCheck($team) || $data === null) {
+            return false;
+        }
+
+        $teamPath = $this->teamRepository->getPath($team);
         $dataTeam = $data->getTeam();
 
         if ($dataTeam === $team || in_array($dataTeam, $teamPath) && $data->isInherited()) {
@@ -147,9 +175,13 @@ class SecurityService
         return false;
     }
 
-    public function checkTeamAccessToProcess(VVT $process, $team): bool
+    public function checkTeamAccessToProcess(?VVT $process, ?Team $team): bool
     {
-        $teamPath = $team ? $this->teamRepository->getPath($team) : null;
+        if (!$this->teamCheck($team) || $process === null) {
+            return false;
+        }
+
+        $teamPath = $this->teamRepository->getPath($team);
         $processTeam = $process->getTeam();
 
         if ($processTeam === $team || in_array($processTeam, $teamPath) && $process->isInherited()) {
@@ -160,8 +192,12 @@ class SecurityService
         return false;
     }
 
-    public function checkTeamAccessToTransfer(Datenweitergabe $transfer, Team $team): bool
+    public function checkTeamAccessToTransfer(?Datenweitergabe $transfer, ?Team $team): bool
     {
+        if (!$this->teamCheck($team) || $transfer === null) {
+            return false;
+        }
+
         if (in_array($transfer, $this->transferRepository->findAllByTeam($team))) {
             return true;
         }
@@ -170,8 +206,12 @@ class SecurityService
         return false;
     }
 
-    public function checkTeamAccessToTom(Tom $tom, Team $team): bool
+    public function checkTeamAccessToTom(?Tom $tom, ?Team $team): bool
     {
+        if (!$this->teamCheck($team) || $tom === null) {
+            return false;
+        }
+
         if (in_array($tom, $this->tomRepository->findAllByTeam($team))) {
             return true;
         }
@@ -180,8 +220,12 @@ class SecurityService
         return false;
     }
 
-    public function checkTeamAccessToSoftware(Software $software, Team $team): bool
+    public function checkTeamAccessToSoftware(?Software $software, ?Team $team): bool
     {
+        if (!$this->teamCheck($team) || $software === null) {
+            return false;
+        }
+
         if (in_array($software, $this->softwareRepository->findAllByTeam($team))) {
             return true;
         }
@@ -190,8 +234,12 @@ class SecurityService
         return false;
     }
 
-    public function checkTeamAccessToContact(Kontakte $contact, Team $team): bool
+    public function checkTeamAccessToContact(?Kontakte $contact, ?Team $team): bool
     {
+        if (!$this->teamCheck($team) || $contact === null) {
+            return false;
+        }
+
         if (in_array($contact, $this->contactRepository->findAllByTeam($team))) {
             return true;
         }
@@ -200,8 +248,12 @@ class SecurityService
         return false;
     }
 
-    public function checkTeamAccessToPolicy(Policies $policy, Team $team): bool
+    public function checkTeamAccessToPolicy(?Policies $policy, ?Team $team): bool
     {
+        if (!$this->teamCheck($team) || $policy === null) {
+            return false;
+        }
+
         if (in_array($policy, $this->policyRepository->findAllByTeam($team))) {
             return true;
         }

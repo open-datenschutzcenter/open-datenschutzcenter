@@ -8,6 +8,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Team;
 use App\Entity\VVTDatenkategorie;
 use App\Form\Type\VVTDatenkategorieType;
 use App\Repository\VVTDatenkategorieRepository;
@@ -32,7 +33,7 @@ class VVTDatenkategorieController extends BaseController
     ): Response
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
-        if ($securityService->teamCheck($team) === true) {
+        if ($this->mayEdit($securityService, $vVTDatenkategorie, $team)) {
             if ($this->isCsrfTokenValid('delete' . $vVTDatenkategorie->getId(), $request->request->get('_token'))) {
 
                 $vVTDatenkategorie->setActiv(false);
@@ -55,7 +56,7 @@ class VVTDatenkategorieController extends BaseController
     ): Response
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
-        if ($securityService->teamCheck($team) === false) {
+        if (!$this->mayEdit($securityService, $vVTDatenkategorie, $team)) {
             return $this->redirectToRoute('app_vvtdatenkategorie_index');
         }
 
@@ -140,14 +141,24 @@ class VVTDatenkategorieController extends BaseController
     }
 
     #[Route(path: '/show/{id}', name: 'app_vvtdatenkategorie_show', methods: ['GET'])]
-    public function show(VVTDatenkategorie $vVTDatenkategorie, CurrentTeamService $teamService): Response
+    public function show(VVTDatenkategorie $vVTDatenkategorie, CurrentTeamService $teamService, SecurityService $securityService): Response
     {
         $this->setBackButton($this->generateUrl('app_vvtdatenkategorie_index'));
         $currentTeam = $teamService->getCurrentTeam($this->getUser());
+        if (!$securityService->checkTeamMayView($currentTeam, $vVTDatenkategorie->getTeam())) {
+            return $this->redirectToRoute('app_vvtdatenkategorie_index');
+        }
 
         return $this->render('vvt_datenkategorie/show.html.twig', [
             'vvtdatenkategorie' => $vVTDatenkategorie,
             'current_team' => $currentTeam,
         ]);
+    }
+
+    private function mayEdit(SecurityService $securityService, VVTDatenkategorie $category, ?Team $team): bool
+    {
+        return $category->getTeam() === null
+            ? $securityService->teamCheck($team)
+            : $securityService->teamDataCheck($category, $team);
     }
 }

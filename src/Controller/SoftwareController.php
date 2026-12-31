@@ -16,8 +16,10 @@ use App\Service\SoftwareService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -45,7 +47,7 @@ class SoftwareController extends BaseController
     {
         //Requests: id: SoftwareID, config: ConfigID
         $team = $currentTeamService->getCurrentTeam($this->getUser());
-        $software = $softwareRepository->find($request->get('id'));
+        $software = $softwareRepository->find($request->get('id', 0));
 
         if ($securityService->teamDataCheck($software, $team) === false) {
             return $this->redirectToRoute('software');
@@ -58,7 +60,7 @@ class SoftwareController extends BaseController
             $config = $softwareConfigRepository->find($req);
         }
 
-        if ($config->getSoftware() !== $software) {
+        if ($config?->getSoftware() !== $software) {
             $this->addErrorMessage($this->translator->trans(id: 'config.mismatchSoftware', domain: 'software'));
             return $this->redirectToRoute('software');
 
@@ -189,7 +191,7 @@ class SoftwareController extends BaseController
         $team = $currentTeamService->getCurrentTeam($user);
         $config = $softwareConfigRepository->find($request->get('config'));
 
-        if ($securityService->teamDataCheck($config->getSoftware(), $team) && $securityService->adminCheck($user, $team)) {
+        if ($securityService->teamDataCheck($config?->getSoftware(), $team) && $securityService->adminCheck($user, $team)) {
             $this->em->remove($config);
             $this->em->flush();
             $this->addSuccessMessage($this->translator->trans(id: 'config.delete', domain: 'software'));
@@ -214,14 +216,26 @@ class SoftwareController extends BaseController
     ): Response
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
-        $path = $this->getParameter('kernel.project_dir') . "/data/software/" . $softwareConfig->getUpload();
-
         if ($securityService->teamDataCheck($softwareConfig->getSoftware(), $team) === false) {
             return $this->redirectToRoute('software');
         }
 
-        $file = file_get_contents($path);
-        return new Response($file, 200);
+        $path = $this->getParameter('kernel.project_dir') . '/data/software/' . $softwareConfig->getUpload();
+        if (!$softwareConfig->getUpload() || !is_file($path)) {
+            throw $this->createNotFoundException();
+        }
+
+        // Without a fixed type the browser would run an image that contains HTML as a page.
+        $type = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+        $isImage = in_array($type, ['image/jpeg', 'image/gif', 'image/png'], true);
+        $response = new BinaryFileResponse($path, 200, [
+            'Content-Type' => $isImage ? $type : 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+        ], false);
+        $response->setContentDisposition($isImage ? ResponseHeaderBag::DISPOSITION_INLINE : ResponseHeaderBag::DISPOSITION_ATTACHMENT);
+
+        return $response;
     }
 
     #[Route(path: '/software/edit', name: 'software_edit')]
@@ -310,7 +324,7 @@ class SoftwareController extends BaseController
         ]);
     }
 
-    private function checkAccess(SecurityService $securityService, ?Software $software, Team $team): bool
+    private function checkAccess(SecurityService $securityService, ?Software $software, ?Team $team): bool
     {
         if (!$software) {
             $this->addErrorMessage($this->translator->trans(id: 'elementDoesNotExistError', domain: 'base'));

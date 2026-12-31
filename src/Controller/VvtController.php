@@ -8,6 +8,8 @@
 
 namespace App\Controller;
 
+use App\Entity\VVT;
+use App\Entity\Team;
 use App\Form\Type\VvtDsfaType;
 use App\Repository\TeamRepository;
 use App\Repository\VVTDsfaRepository;
@@ -343,6 +345,7 @@ class VvtController extends BaseController
         UrlGeneratorInterface $urlGenerator,
         TeamRepository        $teamRepository,
         VVTRepository         $vvtRepository,
+        SecurityService       $securityService,
     ): RedirectResponse
     {
         $team = $request->get('team');
@@ -357,7 +360,7 @@ class VvtController extends BaseController
             $vvt = $vvtRepository->find($vvt);
         }
 
-        if($team && $vvt) {
+        if ($team instanceof Team && $this->getUser()->hasTeam($team) && $securityService->checkTeamAccessToProcess($vvt instanceof VVT ? $vvt : null, $team)) {
             if ($active) {
                 $team->removeIgnoredInheritance($vvt);
             } else {

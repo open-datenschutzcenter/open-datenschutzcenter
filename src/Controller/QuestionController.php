@@ -12,6 +12,7 @@ use App\Form\Type\Questionnaire\QuestionType;
 use App\Repository\AnswerRepository;
 use App\Repository\ParticipationAnswerRepository;
 use App\Repository\QuestionnaireQuestionRepository;
+use App\Service\SecurityService;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use Symfony\Component\Form\FormInterface;
@@ -28,7 +29,8 @@ class QuestionController extends BaseController
 
     public function __construct(
         private EntityManagerInterface $em,
-        private TranslatorInterface $translator
+        private TranslatorInterface $translator,
+        private SecurityService $securityService,
     )
     {
     }
@@ -37,6 +39,10 @@ class QuestionController extends BaseController
     #[ParamConverter('questionnaire', class: 'App\Entity\Questionnaire', options: ['mapping' => ['id' => 'id']])]
     public function create(Request $request, Questionnaire $questionnaire): Response
     {
+        if (!$this->securityService->checkAdminOfOwner($this->getUser(), $questionnaire)) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         $this->setBackButton($this->generateUrl('questionnaire_details', [
             'id' => $questionnaire->getId()
         ]));
@@ -75,6 +81,10 @@ class QuestionController extends BaseController
     #[ParamConverter('question', class: 'App\Entity\Question', options: ['mapping' => ['id' => 'id']])]
     public function edit(Request $request, Question $question): Response
     {
+        if (!$this->securityService->checkAdminOfOwner($this->getUser(), $question->getQuestionnaire())) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         $this->setBackButton($this->generateUrl('questionnaire_details', [
             'id' => $question->getQuestionnaire()->getId()
         ]));
@@ -109,6 +119,10 @@ class QuestionController extends BaseController
     #[ParamConverter('question', class: 'App\Entity\Question', options: ['mapping' => ['id' => 'id']])]
     public function details(Question $question): Response
     {
+        if (!$this->securityService->checkAdminOfOwner($this->getUser(), $question->getQuestionnaire())) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         $this->setBackButton($this->generateUrl('questionnaire_details', [
             'id' => $question->getQuestionnaire()->getId()
         ]));
@@ -128,8 +142,13 @@ class QuestionController extends BaseController
         QuestionnaireQuestionRepository $questionnaireQuestionRepository,
         AnswerRepository                $answerRepository,
         ParticipationAnswerRepository   $participationAnswerRepository,
+        Request                         $request,
     ): RedirectResponse
     {
+        if (!$this->securityService->checkAdminOfOwner($this->getUser(), $question->getQuestionnaire())) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         foreach ($participationAnswerRepository->findBy(['question' => $question]) as $participationAnswer) {
             $this->em->remove($participationAnswer);
         }

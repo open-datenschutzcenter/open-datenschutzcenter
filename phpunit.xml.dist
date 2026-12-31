@@ -3,8 +3,10 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          backupGlobals="false"
          colors="true"
+         stderr="true"
          bootstrap="tests/bootstrap.php"
 >
+    <!-- stderr: the PDF library only sends a file while nothing has been printed yet. -->
     <php>
         <ini name="error_reporting" value="-1" />
         <server name="APP_ENV" value="test" force="true" />

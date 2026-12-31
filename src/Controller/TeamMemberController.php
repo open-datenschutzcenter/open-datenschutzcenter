@@ -79,7 +79,7 @@ class TeamMemberController extends BaseController
         $member = $userRepository->findOneBy(array('id' => $request->get('memberId')));
 
         // Only superadmins can promote themselves
-        if ($securityService->superAdminCheck($user) || ($user !== $member && $member->hasTeam($team))) {
+        if ($member && ($securityService->superAdminCheck($user) || ($user !== $member && $member->hasTeam($team)))) {
             if ($member->hasAdminRole($team)) {
                 $team->removeAdmin($member);
             } else {
@@ -209,16 +209,16 @@ class TeamMemberController extends BaseController
             $currentTeam = $team;
         }
 
+        if ($securityService->adminCheck($user, $team) === false) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         $temp = array_merge($team->getMembers()->toArray(), $team->getAdmins()->toArray());
         $members = [];
         foreach ($temp as $member) {
             if (!in_array($member, $members)) {
                 $members[] = $member;
             }
-        }
-
-        if ($securityService->adminCheck($user, $team) === false) {
-            return $this->redirectToRoute('team_abteilungen');
         }
 
         $newMember = array();
@@ -281,10 +281,15 @@ class TeamMemberController extends BaseController
         }
 
         $member = $userRepository->findOneBy(array('id' => $request->get('memberId')));
+        if (!$member) {
+            return $this->redirectToRoute('team_mitglieder', $teamId ? ['id' => $teamId] : []);
+        }
 
         switch ($request->get('type')) {
             case 'academy':
-                $member->setAkademieUser(null);
+                if ($member->getAkademieUser() === $team) {
+                    $member->setAkademieUser(null);
+                }
                 $target = $this->generateUrl('akademie_admin') . '#tab-user';
                 break;
             default:

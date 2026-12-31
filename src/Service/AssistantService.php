@@ -76,14 +76,14 @@ class AssistantService
         $session->set($key, serialize($data));
     }
 
-    public function getPropertyForStep(int $step, string $key): int|string|bool|Kontakte|VVT|ArrayCollection|null {
+    public function getPropertyForStep(int $step, string $key, ?Team $team = null): int|string|bool|Kontakte|VVT|ArrayCollection|null {
         if (array_key_exists($step, $this->steps) && array_key_exists($key, $this->steps[$step])) {
             $value = $this->steps[$step][$key];
             return match($key) {
-                self::PROPERTY_CATEGORY => $this->getCategoriesFromStep($value),
-                self::PROPERTY_CONTACT => $this->getContactFromStep($value),
-                self::PROPERTY_PROCEDURE => $this->getProcedureFromStep($value),
-                self::PROPERTY_SOFTWARE => $this->getSoftwareFromStep($value),
+                self::PROPERTY_CATEGORY => $this->getCategoriesFromStep($value, $team),
+                self::PROPERTY_CONTACT => $this->getContactFromStep($value, $team),
+                self::PROPERTY_PROCEDURE => $this->getProcedureFromStep($value, $team),
+                self::PROPERTY_SOFTWARE => $this->getSoftwareFromStep($value, $team),
                 self::PROPERTY_TITLE, self::PROPERTY_INFO, self::PROPERTY_NEW
                     => $this->translator->trans(id: $value, domain: 'assistant'),
                 default => $value
@@ -100,49 +100,50 @@ class AssistantService
 
     private function getSingleFromSessionForStep(int $step): ?string {
         $array = $this->getArrayFromSessionForStep(step: $step);
-        return $array ? strval($array[0]) : null;
+        $first = $array ? reset($array) : null;
+        return is_scalar($first) ? strval($first) : null;
     }
-    private function getCategoriesFromStep(int $step): ArrayCollection {
-        $categoryIds = $this->getArrayFromSessionForStep($step);
-        $categoryArray = new ArrayCollection();
-        if (is_array($categoryIds)) {
-            for ($i = 0; $i < count($categoryIds); $i++) {
-                $category = $this->categoryRepository->find($categoryIds[$i]);
-                if ($category) {
-                    $categoryArray->add($category);
-                }
+    private function getCategoriesFromStep(int $step, ?Team $team): ArrayCollection {
+        return $this->getSelectableFromStep($step, $team ? $this->categoryRepository->findByTeam($team) : []);
+    }
+
+    private function getContactFromStep(int $step, ?Team $team): ?Kontakte {
+        return $this->getSelectableFromStep($step, $team ? $this->contactRepository->findActiveByTeam($team) : [])->first() ?: null;
+    }
+
+    private function getProcedureFromStep(int $step, ?Team $team): ?VVT {
+        return $this->getSelectableFromStep($step, $team ? $this->vvtRepository->findActiveByTeam($team) : [])->first() ?: null;
+    }
+
+    private function getSoftwareFromStep(int $step, ?Team $team): ArrayCollection {
+        return $this->getSelectableFromStep($step, $team ? $this->softwareRepository->findActiveByTeam($team) : []);
+    }
+
+    /**
+     * The ids in the session come from the browser, so only items that the team may select are returned.
+     */
+    private function getSelectableFromStep(int $step, array $selectable): ArrayCollection {
+        $byId = [];
+        foreach ($selectable as $item) {
+            $byId[(string)$item->getId()] = $item;
+        }
+
+        $items = new ArrayCollection();
+        foreach ($this->getArrayFromSessionForStep($step) ?? [] as $id) {
+            if (is_scalar($id) && isset($byId[(string)$id])) {
+                $items->add($byId[(string)$id]);
             }
         }
-        return $categoryArray;
+        return $items;
     }
 
-    private function getContactFromStep(int $step): ?Kontakte {
-        $contactId = $this->getSingleFromSessionForStep($step);
-        return $contactId ? $this->contactRepository->find($contactId): null;
-    }
-
-    private function getProcedureFromStep(int $step): ?VVT {
-            $procedureId = $this->getSingleFromSessionForStep($step);
-            return $procedureId ? $this->vvtRepository->find($procedureId): null;
-    }
-
-    private function getDatenweitergabeFromStep(int $step): ?Datenweitergabe {
+    /**
+     * An item that is opened for editing must belong to the team itself. Inherited items can only be linked.
+     */
+    private function getOwnFromStep(int $step, Team $team, VVTRepository|DatenweitergabeRepository $repository): VVT|Datenweitergabe|null {
         $id = $this->getSingleFromSessionForStep($step);
-        return $id ? $this->datenweitergabeRepository->find($id): null;
-    }
-
-    private function getSoftwareFromStep(int $step): ArrayCollection {
-        $softwareIds = $this->getArrayFromSessionForStep($step);
-        $softwareArray = new ArrayCollection();
-        if (is_array($softwareIds)) {
-            for ($i = 0; $i < count($softwareIds); $i++) {
-                $software = $this->softwareRepository->find($softwareIds[$i]);
-                if ($software) {
-                    $softwareArray->add($software);
-                }
-            }
-        }
-        return $softwareArray;
+        $item = $id ? $repository->find($id) : null;
+        return $item?->getTeam() === $team ? $item : null;
     }
 
     public function getStepCount(): int {
@@ -187,22 +188,22 @@ class AssistantService
                 break;
             case DatenweitergabeType::class:
                 // if a datenweitergabe already exists for this step, use that instead
-                $item = $this->getDatenweitergabeFromStep($step);
+                $item = $this->getOwnFromStep($step, $team, $this->datenweitergabeRepository);
                 if (!$item) {
                     if (array_key_exists(self::PROPERTY_TRANSFER_TYPE, $this->steps[$step])) {
                         $item = $this->dataTransferService->newDatenweitergabe($user, 2);
                     } else {
                         $item = $this->dataTransferService->newDatenweitergabe($user, 1);
                     }
-                    $this->addDependenciesToDatenweitergabe($item, $step);
+                    $this->addDependenciesToDatenweitergabe($item, $step, $team);
                 }
                 break;
             case VVTType::class:
                 // if a procedure already exists for this step, use that instead
-                $item = $this->getProcedureFromStep($step);
+                $item = $this->getOwnFromStep($step, $team, $this->vvtRepository);
                 if (!$item) {
                     $item = $this->vvtService->newVvt($team, $user);
-                    $this->addDependenciesToProcedure($item, $step);
+                    $this->addDependenciesToProcedure($item, $step, $team);
                 }
         }
         return $item;
@@ -246,22 +247,22 @@ class AssistantService
         };
     }
 
-    private function addDependenciesToDatenweitergabe(Datenweitergabe $item, $step): void {
-        $contact = $this->getPropertyForStep(step: $step, key: self::PROPERTY_CONTACT);
+    private function addDependenciesToDatenweitergabe(Datenweitergabe $item, int $step, Team $team): void {
+        $contact = $this->getPropertyForStep(step: $step, key: self::PROPERTY_CONTACT, team: $team);
         $item->setKontakt($contact);
-        $softwareArray = $this->getPropertyForStep(step: $step, key: self::PROPERTY_SOFTWARE);
+        $softwareArray = $this->getPropertyForStep(step: $step, key: self::PROPERTY_SOFTWARE, team: $team);
         foreach($softwareArray as $software) {
             $item->addSoftware($software);
         }
-        $procedure = $this->getPropertyForStep(step: $step, key: self::PROPERTY_PROCEDURE);
+        $procedure = $this->getPropertyForStep(step: $step, key: self::PROPERTY_PROCEDURE, team: $team);
         if ($procedure) {
             $item->addVerfahren($procedure);
         }
     }
 
-    private function addDependenciesToProcedure(VVT $procedure, $step): void {
-        $softwareArray = $this->getPropertyForStep(step: $step, key: self::PROPERTY_SOFTWARE);
-        $categoryArray = $this->getPropertyForStep(step: $step, key: self::PROPERTY_CATEGORY);
+    private function addDependenciesToProcedure(VVT $procedure, int $step, Team $team): void {
+        $softwareArray = $this->getPropertyForStep(step: $step, key: self::PROPERTY_SOFTWARE, team: $team);
+        $categoryArray = $this->getPropertyForStep(step: $step, key: self::PROPERTY_CATEGORY, team: $team);
         if ($softwareArray) {
             foreach ($softwareArray as $software) {
                 $procedure->addSoftware($software);

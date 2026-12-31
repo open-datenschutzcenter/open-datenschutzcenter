@@ -64,7 +64,11 @@ class ClientRequestController extends BaseController
     {
         $form = $this->createForm(ClientRequesCommentType::class);
         $form->handleRequest($request);
-        $clientRequest = $clientRequestRepository->findOneBy(['token' => $request->get('token')]);
+        $clientRequest = $clientRequestRepository->findOneBy(['token' => $request->get('token'), 'team' => $team, 'open' => true]);
+        if (!$clientRequest) {
+            $this->addInfoMessage($this->translator->trans(id: 'noTicketMatched', domain: 'client_request'));
+            return $this->redirectToRoute('client_index', ['slug' => $team->getSlug()]);
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $clientRequestService->newComment($clientRequest, $form->getData()['comment'], $clientRequest->getName(), 0);
@@ -196,6 +200,7 @@ class ClientRequestController extends BaseController
                 'uuid' => $search['uuid'],
                 'email' => $search['email'],
                 'password' => $pass,
+                'team' => $team,
                 'open' => true
             ]);
 
@@ -375,7 +380,7 @@ class ClientRequestController extends BaseController
         ClientRequestRepository $clientRequestRepository
     ): Response
     {
-        $clientRequest = $clientRequestRepository->findOneBy(['token' => $request->get('token'), 'open' => true]);
+        $clientRequest = $clientRequestRepository->findOneBy(['token' => $request->get('token'), 'team' => $team, 'open' => true]);
 
         if ($clientRequest) {
             $form = $this->createForm(ClientRequesCommentType::class);
@@ -399,7 +404,7 @@ class ClientRequestController extends BaseController
         ClientRequestRepository $clientRequestRepository,
     ): Response
     {
-        $clientRequest = $clientRequestRepository->findOneBy(['uuid' => $request->get('token')]);
+        $clientRequest = $clientRequestRepository->findOneBy(['uuid' => $request->get('token'), 'team' => $team]);
         if ($clientRequest) {
             if (!$clientRequest->getEmailValid()) {
                 $clientRequest->setEmailValid(true);

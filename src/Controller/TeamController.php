@@ -60,7 +60,9 @@ class TeamController extends BaseController
 
         if ($request->get('id')) {
             $department = $departmentRepository->find($request->get('id'));
-
+            if (!$securityService->checkAdminOfOwner($user, $department)) {
+                return $this->redirectToRoute('team_abteilungen');
+            }
         } else {
             $department = new AuditTomAbteilung();
             $department->setActiv(true);
@@ -107,12 +109,11 @@ class TeamController extends BaseController
         }
 
         $department = $departmentRepository->findOneBy(array('id' => $request->get('id')));
-        if ($this->getUser()->hasTeam($department->getTeam())) {
+        if ($securityService->checkAdminOfOwner($user, $department)) {
             $department->setActiv(false);
+            $em->flush();
         }
 
-        $em->persist($department);
-        $em->flush();
         return $this->redirectToRoute('team_abteilungen');
     }
 
@@ -196,6 +197,10 @@ class TeamController extends BaseController
 
         $data1 = $teamService->create($request->get('type'), $request->get('id'), $team);
 
+        if ($request->get('id') && !$securityService->checkAdminOfOwner($user, $data1)) {
+            return $this->redirectToRoute('team_custom');
+        }
+
         $form = $this->createForm(NewType::class, $data1);
         $form->handleRequest($request);
 
@@ -236,7 +241,7 @@ class TeamController extends BaseController
         }
 
         $data1 = $VVTStatusRepository->find($request->get('id'));
-        if ($data1) {
+        if ($securityService->checkAdminOfOwner($user, $data1)) {
             $data1->setNetwork(!$data1->getNetwork());
             $entityManager->persist($data1);
             $entityManager->flush();
@@ -261,7 +266,7 @@ class TeamController extends BaseController
         }
 
         $data1 = $datenweitergabeStandRepository->find($request->get('id'));
-        if ($data1) {
+        if ($securityService->checkAdminOfOwner($user, $data1)) {
             $data1->setNetwork(!$data1->getNetwork());
             $entityManager->persist($data1);
             $entityManager->flush();
@@ -287,12 +292,10 @@ class TeamController extends BaseController
 
         $data = $teamService->delete($request->get('type'), $request->get('id'));
 
-        if ($this->getUser()->hasTeam($data->getTeam())) {
+        if ($securityService->checkAdminOfOwner($user, $data)) {
             $data->setActiv(false);
+            $em->flush();
         }
-
-        $em->persist($data);
-        $em->flush();
 
         return $this->redirectToRoute('team_custom');
     }
@@ -442,7 +445,7 @@ class TeamController extends BaseController
         $teamId = $request->get('id');
         $team = $teamId ? $teamRepository->find($teamId) : $currentTeamService->getCurrentAdminTeam($user);
 
-        if ($securityService->superAdminCheck($user) === false || $team->isImmutable()) {
+        if ($securityService->superAdminCheck($user) === false || $team === null || $team->isImmutable()) {
             return $this->redirectToRoute('dashboard');
         }
 

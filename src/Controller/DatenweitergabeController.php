@@ -171,7 +171,7 @@ class DatenweitergabeController extends BaseController
         }
 
         // if security check fails
-        if ($daten->getArt() === 1) {
+        if ($daten?->getArt() !== 2) {
             return $this->redirectToRoute('datenweitergabe');
         }
         return $this->redirectToRoute('auftragsverarbeitung');
@@ -194,7 +194,7 @@ class DatenweitergabeController extends BaseController
             $disableService->disable($daten, $user);
         }
 
-        if ($daten->getArt() === 1) {
+        if ($daten?->getArt() !== 2) {
             return $this->redirectToRoute('datenweitergabe');
         }
         return $this->redirectToRoute('auftragsverarbeitung');
@@ -269,7 +269,7 @@ class DatenweitergabeController extends BaseController
         $team = $currentTeamService->getCurrentTeam($this->getUser());
         $daten = $dataTransferRepository->find($request->get('id'));
         if (!$this->checkAccess($securityService, $daten, $team)) {
-            $redirectRoute = $daten->getArt() === 1 ? 'datenweitergabe' : 'auftragsverarbeitung';
+            $redirectRoute = $daten?->getArt() !== 2 ? 'datenweitergabe' : 'auftragsverarbeitung';
             return $this->redirectToRoute($redirectRoute);
         }
 
@@ -368,7 +368,7 @@ class DatenweitergabeController extends BaseController
         ]);
     }
 
-    private function checkAccess(SecurityService $securityService, ?Datenweitergabe $transfer, Team $team): bool
+    private function checkAccess(SecurityService $securityService, ?Datenweitergabe $transfer, ?Team $team): bool
     {
         if (!$transfer) {
             $this->addErrorMessage($this->translator->trans(id: 'elementDoesNotExistError', domain: 'base'));
