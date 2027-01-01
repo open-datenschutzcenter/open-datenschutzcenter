@@ -11,9 +11,11 @@
     <a href="{{ path('audit_tom_new') }}" class="btn btn-create">
         {% trans %}newAudit{% endtrans %}
     </a>
-    <a href="{{ path('audit_tom_clone') }}" title="{{ 'dsgvoDisclaimer'|trans }}" class="btn">
-        {% trans %}cloneDefault{% endtrans %}
-    </a>
+    {% if auditTemplateTeam %}
+        <a href="{{ path('audit_tom_clone') }}" title="{{ 'dsgvoDisclaimer'|trans }}" class="btn">
+            {% trans %}cloneDefault{% endtrans %}
+        </a>
+    {% endif %}
 {% endblock %}
 
 {% block body %}

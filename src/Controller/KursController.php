@@ -136,7 +136,7 @@ class KursController extends BaseController
         $team = $currentTeamService->getCurrentTeam($user);
         $kurs = $academyLessonRepository->find($request->get('id'));
 
-        if ($securityService->teamArrayDataCheck($kurs, $team, $user) === false) {
+        if (!$securityService->teamArrayDataCheck($kurs, $team, $user) || !$securityService->adminCheck($user, $team)) {
             return $this->redirectToRoute('akademie_admin');
         }
 
@@ -171,7 +171,7 @@ class KursController extends BaseController
         $team = $currentTeamService->getCurrentTeam($user);
         $kurs = $academyLessonRepository->find($request->get('id'));
 
-        if (!$securityService->teamArrayDataCheck($kurs, $team, $user)) {
+        if (!$securityService->teamArrayDataCheck($kurs, $team, $user) || !$securityService->adminCheck($user, $team)) {
             return $this->redirectToRoute('akademie_admin');
         }
 

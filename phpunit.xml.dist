@@ -3,15 +3,17 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          backupGlobals="false"
          colors="true"
+         stderr="true"
          bootstrap="tests/bootstrap.php"
 >
+    <!-- stderr: the PDF library only sends a file while nothing has been printed yet. -->
     <php>
         <ini name="error_reporting" value="-1" />
         <server name="APP_ENV" value="test" force="true" />
         <server name="KERNEL_CLASS" value="App\Kernel" />
         <server name="SHELL_VERBOSITY" value="-1" />
         <!-- Deprecations of packages are only reported, those of our own code fail the run. -->
-        <env name="SYMFONY_DEPRECATIONS_HELPER" value="max[self]=0" />
+        <env name="SYMFONY_DEPRECATIONS_HELPER" value="max[self]=0&amp;max[indirect]=99999999&amp;max[total]=99999999" />
     </php>
 
     <testsuites>

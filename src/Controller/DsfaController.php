@@ -33,9 +33,14 @@ class DsfaController extends BaseController
     #[Route('/dsfa', name: 'dsfa')]
     public function index(): Response
     {
+        $team = $this->getTeam();
+        if (!$this->securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         return $this->render('dsfa/index.html.twig', [
             'title' => $this->translator->trans(id: 'dataProtectionImpactAssessment.word_plural', domain: 'vvt'),
-            'dsfas' => $this->repo->findActiveByTeam($this->getTeam()),
+            'dsfas' => $this->repo->findActiveByTeam($team),
         ]);
     }
 
@@ -81,11 +86,11 @@ class DsfaController extends BaseController
     {
         $team = $this->getTeam();
         $dsfa = $this->repo->find($request->get('dsfa'));
-        $isEditable = $dsfa->getVvt()->getTeam() === $team;
 
-        if ($this->securityService->teamDataCheck($dsfa->getVvt(), $team) === false) {
+        if ($this->securityService->teamDataCheck($dsfa?->getVvt(), $team) === false) {
             return $this->redirectToRoute('vvt');
         }
+        $isEditable = $dsfa->getVvt()->getTeam() === $team;
 
         $newDsfa = $this->VVTService->cloneDsfa($dsfa, $this->getUser());
         $form = $this->createForm(VvtDsfaType::class, $newDsfa);

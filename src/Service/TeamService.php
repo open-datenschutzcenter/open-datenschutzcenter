@@ -55,7 +55,7 @@ class TeamService
     /**
      * @throws Exception If $type is not a valid team type
      */
-    public function create($type, $id, Team $team): object
+    public function create($type, $id, Team $team): ?object
     {
         switch ($type) {
             case 1:
@@ -126,8 +126,11 @@ class TeamService
 
         }
 
-        $data1->setActiv(true);
-        $data1->setTeam($team);
+        // An existing entry keeps its owner, so that the caller can check it.
+        if (!$id) {
+            $data1->setActiv(true);
+            $data1->setTeam($team);
+        }
 
         return $data1;
     }

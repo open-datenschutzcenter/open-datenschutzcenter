@@ -24,6 +24,7 @@ class LoeschkonzeptController extends BaseController
 {
     #[Route(path: '/{id}/delete', name: 'app_loeschkonzept_delete', methods: ['POST'])]
     public function delete(
+        Request                $request,
         Loeschkonzept          $loeschkonzept,
         EntityManagerInterface $entityManager,
         SecurityService        $securityService,
@@ -32,7 +33,8 @@ class LoeschkonzeptController extends BaseController
     {
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
-        if ($securityService->teamCheck($team) && $securityService->adminCheck($user, $team)) {
+        if ($securityService->teamDataCheck($loeschkonzept, $team) && $securityService->adminCheck($user, $team)
+            && $this->isCsrfTokenValid('delete' . $loeschkonzept->getId(), $request->request->get('_token'))) {
             $loeschkonzept->setActiv(false);
             $entityManager->persist($loeschkonzept);
             $entityManager->flush();
@@ -53,7 +55,7 @@ class LoeschkonzeptController extends BaseController
     ): Response
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
-        if ($securityService->teamCheck($team) === false) {
+        if ($securityService->teamDataCheck($loeschkonzept, $team) === false) {
             return $this->redirectToRoute('app_loeschkonzept_index');
         }
 
@@ -177,10 +179,13 @@ class LoeschkonzeptController extends BaseController
     }
 
     #[Route(path: '/{id}/details', name: 'app_loeschkonzept_show', methods: ['GET'])]
-    public function show(Loeschkonzept $loeschkonzept, CurrentTeamService $teamService): Response
+    public function show(Loeschkonzept $loeschkonzept, CurrentTeamService $teamService, SecurityService $securityService): Response
     {
         $this->setBackButton($this->generateUrl('app_loeschkonzept_index'));
         $currentTeam = $teamService->getCurrentTeam($this->getUser());
+        if (!$securityService->checkTeamMayView($currentTeam, $loeschkonzept->getTeam())) {
+            return $this->redirectToRoute('app_loeschkonzept_index');
+        }
 
         return $this->render('loeschkonzept/show.html.twig', [
             'loeschkonzept' => $loeschkonzept,

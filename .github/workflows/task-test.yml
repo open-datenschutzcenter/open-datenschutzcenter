@@ -6,6 +6,23 @@ jobs:
   phpstan:
     name: PHPStan
     runs-on: ubuntu-latest
+    services:
+      database:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: odc_test
+          MARIADB_USER: odc
+          MARIADB_PASSWORD: odc
+          MARIADB_ROOT_PASSWORD: odc
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DATABASE_URL: mysql://odc:odc@127.0.0.1:3306/odc_test?serverVersion=mariadb-10.11.0
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,4 +48,9 @@ jobs:
           php bin/console lint:container
 
       - name: Run tests
-        run: vendor/bin/phpunit
+        env:
+          APP_ENV: test
+          MAILER_DSN: null://null
+        run: |
+          php bin/console doctrine:migrations:migrate --no-interaction
+          vendor/bin/phpunit

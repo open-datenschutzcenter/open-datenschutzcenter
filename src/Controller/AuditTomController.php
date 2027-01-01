@@ -109,12 +109,14 @@ class AuditTomController extends BaseController
     ): Response
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
-        if ($securityService->teamCheck($team) === false) {
+        // Only a team that the operator has named as template may be copied, all others are private.
+        $templateTeam = (int)$this->getParameter('auditTemplateTeam');
+        if ($securityService->teamCheck($team) === false || $templateTeam < 1) {
             return $this->redirectToRoute('audit_tom');
         }
 
         $today = new DateTime();
-        $audit = $auditTomRepository->findAllByTeam(1);
+        $audit = $auditTomRepository->findAllByTeam($templateTeam);
 
         foreach ($audit as $data) {
             if ($data->getCreatedAt() > $team->getClonedAt()) {

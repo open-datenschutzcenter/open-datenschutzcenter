@@ -9,7 +9,6 @@
 namespace App\Controller;
 
 use App\Form\Type\TomType;
-use App\Repository\AuditTomRepository;
 use App\Repository\TeamRepository;
 use App\Repository\TomRepository;
 use App\Service\ApproveService;
@@ -17,7 +16,6 @@ use App\Service\CurrentTeamService;
 use App\Service\DisableService;
 use App\Service\SecurityService;
 use App\Service\TomService;
-use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -100,40 +98,6 @@ class TomController extends BaseController
 
         // if security check fails
         return $this->redirectToRoute('tom');
-    }
-
-    #[Route(path: '/tom/clone', name: 'tom_clone')]
-    public function cloneTom(
-        Request            $request,
-        CurrentTeamService $currentTeamService,
-        AuditTomRepository $auditTomRepository,
-    ): Response
-    {
-        $team = $currentTeamService->getCurrentTeam($this->getUser());
-        if ($team === null) {
-            return $this->redirectToRoute('dashboard');
-        }
-        $today = new DateTime();
-        $audit = $auditTomRepository->findAllByTeam(1);
-
-        foreach ($audit as $data) {
-            if ($data->getCreatedAt() > $team->getClonedAt()) {
-                $newAudit = clone $data;
-                $newAudit->setTeam($team);
-                $newAudit->setCreatedAt($today);
-                $this->em->persist($newAudit);
-            }
-
-        }
-
-        //set ClonedAt Date to be able to update later newer versions
-        $team->setclonedAt($today);
-
-        $this->em->persist($team);
-        $this->em->flush();
-
-        return $this->redirectToRoute('audit_tom');
-
     }
 
     #[Route(path: '/tom/disable', name: 'tom_disable')]

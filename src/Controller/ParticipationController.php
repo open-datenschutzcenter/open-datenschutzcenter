@@ -32,7 +32,12 @@ class ParticipationController extends BaseController
 
     #[Route(path: '/{id}/start', name: '_start', methods:['GET', 'POST'])]
     #[ParamConverter(data: 'participation', class: Participation::class, options: ['mapping' => ['id' => 'id']])]
-    public function start(Participation $participation): RedirectResponse{
+    public function start(Participation $participation): RedirectResponse
+    {
+        if (!$this->isOwn($participation)) {
+            return $this->redirectToRoute('akademie');
+        }
+
         $participation->setState(ParticipationStateTypes::$ONGOING);
 
         $this->em->persist($participation);
@@ -45,7 +50,7 @@ class ParticipationController extends BaseController
     #[ParamConverter(data: 'participation', class: Participation::class, options: ['mapping' => ['id' => 'id']])]
     public function reset(Participation $oldParticipation): RedirectResponse
     {
-        if($oldParticipation->isPassed()){
+        if (!$this->isOwn($oldParticipation) || $oldParticipation->isPassed()) {
             return $this->redirectToRoute('akademie');
         }
 
@@ -69,6 +74,10 @@ class ParticipationController extends BaseController
     #[ParamConverter(data: 'participation', class: Participation::class, options: ['mapping' => ['id' => 'id']])]
     public function continue(Participation $participation): RedirectResponse
     {
+        if (!$this->isOwn($participation)) {
+            return $this->redirectToRoute('akademie');
+        }
+
         return $this->redirectToRoute('participation_question', ['id' => $participation->getId()]);
     }
 
@@ -76,12 +85,24 @@ class ParticipationController extends BaseController
     #[ParamConverter(data: 'participation', class: Participation::class, options: ['mapping' => ['id' => 'id']])]
     public function finish(Participation $participation): Response
     {
-        $this->evaluate($participation);
-        $this->removeParticipationAnswers($participation);
+        if (!$this->isOwn($participation)) {
+            return $this->redirectToRoute('akademie');
+        }
+
+        // The answers are deleted after the evaluation, so reloading the page must not evaluate again.
+        if ($participation->getState() === ParticipationStateTypes::$ONGOING) {
+            $this->evaluate($participation);
+            $this->removeParticipationAnswers($participation);
+        }
 
         return $this->render('questionnaire/result.html.twig', [
             'participation' => $participation
         ]);
+    }
+
+    private function isOwn(Participation $participation): bool
+    {
+        return $participation->getAcademyBilling()?->getUser() === $this->getUser();
     }
 
     private function evaluate(Participation $participation): Participation

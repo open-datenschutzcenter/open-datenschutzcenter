@@ -60,7 +60,7 @@
                                             </a>
                                         {% endif %}
 
-                                        {% if checkClass(d.object,'App\\Entity\\VVTStatus') %}
+                                        {% if currentTeam == d.object.team and checkClass(d.object,'App\\Entity\\VVTStatus') %}
                                             <a href="{{ path('team_custom_network_vvtstatus',{'id':d.id}) }}">
                                                 {% if d.object.network %}
                                                     {% trans from 'general' %}network.show.remove{% endtrans %}
@@ -70,7 +70,7 @@
                                             </a>
                                         {% endif %}
 
-                                        {% if checkClass(d.object,'App\\Entity\\DatenweitergabeStand') %}
+                                        {% if currentTeam == d.object.team and checkClass(d.object,'App\\Entity\\DatenweitergabeStand') %}
                                             <a href="{{ path('team_custom_network_datenweitergabestatus',{'id':d.id}) }}">
                                                 {% if d.object.network %}
                                                     {% trans from 'general' %}network.show.remove{% endtrans %}

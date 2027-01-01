@@ -23,3 +23,8 @@ webpack_encore:
   # Cache the entrypoints.json (rebuild Symfony's cache when entrypoints.json changes)
   # Put in config/packages/prod/webpack_encore.yaml
   # cache: true
+
+# The tests check the pages without the built scripts and styles.
+when@test:
+  webpack_encore:
+    strict_mode: false

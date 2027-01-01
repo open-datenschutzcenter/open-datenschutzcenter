@@ -59,6 +59,9 @@ class BerichtController extends BaseController
     )
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
 
         $software = $softwareRepository->findBy(['team' => $team, 'activ' => true], ['createdAt' => 'DESC']);
         $vvt = $vvtRepository->findActiveByTeam($team);
@@ -98,6 +101,9 @@ class BerichtController extends BaseController
     )
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
         $software = $softwareRepository->findBy(['team' => $team, 'activ' => true], ['createdAt' => 'DESC']);
 
         if (count($software) < 1) {
@@ -176,13 +182,16 @@ class BerichtController extends BaseController
         $req = $request->get('id');
 
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
 
         if ($req) {
             $audit = $auditTomRepository->findBy(array('id' => $req));
         } elseif ($request->get('activ')) {
             $audit = $auditTomRepository->findAuditByTeam($team);
         } elseif ($request->get('open')) {
-            $audit = $auditTomRepository->findActiveAndOpenByTeam($team);
+            $audit = $auditTomRepository->findOpenByTeam($team);
         } else {
             $audit = $auditTomRepository->findBy(array('team' => $team, 'activ' => true));
         }
@@ -219,6 +228,9 @@ class BerichtController extends BaseController
     {
         $id = $request->get('id');
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
 
 
         if ($id) {
@@ -269,6 +281,9 @@ class BerichtController extends BaseController
         ini_set('memory_limit', '512M');
 
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
         $doc = $this->translator->trans(id: 'deletionConcept.plural', domain: 'loeschkonzept');
 
 
@@ -296,112 +311,6 @@ class BerichtController extends BaseController
         return $response;
     }
 
-    #[Route(path: '/reports/generate', name: '_reports_generate')]
-    public function reportGenerateReports(
-        Request            $request,
-        CurrentTeamService $currentTeamService,
-        ReportRepository   $reportRepository,
-        SecurityService    $securityService,
-    ): Response
-    {
-        $team = $currentTeamService->getCurrentTeam($this->getUser());
-
-        $data = $request->get('report_export');
-        $qb = $reportRepository->createQueryBuilder('s');
-        $qb->andWhere(
-            $qb->expr()->between('s.date', ':von', ':bis')
-        )
-            ->andWhere('s.activ = 1')
-            ->setParameter('von', $data['von'])
-            ->setParameter('bis', $data['bis']);
-
-        if ($data['user'] !== null) {
-            $qb->innerJoin('s.user', 'u')
-                ->andWhere('u.email = :user')
-                ->setParameter('user', $data['user']);
-        }
-
-        if ($data['report'] === 1) {
-            $qb->andWhere('s.inReport = 1');
-        }
-
-        $report = $qb->getQuery()->getResult();
-
-        if (count($report) < 1) {
-            return $this->redirectNoReport();
-        }
-
-        if (!$securityService->checkTeamAccessToData($team, $report[0])) {
-            return $this->redirectToRoute('dashboard');
-        }
-
-
-        // Create a new Word document
-        $phpWord = new PhpWord();
-        $phpWord->addTitleStyle(1, ['bold' => true], ['spaceAfter' => 240]);
-        $phpWord->addTitleStyle(2, ['bold' => true], ['spaceBefore' => 300]);
-        $header = ['size' => 34, 'bold' => true];
-        $secHeader = ['size' => 13, 'bold' => true];
-
-        $title = $data['title'];
-
-        $section = $phpWord->addSection();
-        $section->addText($title, $header);
-
-        foreach ($report as $item) {
-
-            // Adding a software to the document...
-            $section->addTitle($item->getDate()->format('d.m.Y'), 2);
-
-            $table = $section->addTable();
-            $table->addRow();
-            $table->addCell(100 * 50)->addText($this->translator->trans(id: 'date', domain: 'general'));
-            $table->addCell(100 * 50)->addText($item->getDate()->format('d.m.Y'));
-
-            $table->addRow();
-            $table->addCell()->addText($this->translator->trans(id: 'startTime', domain: 'general'));
-            $table->addCell()->addText($item->getStart()->format('H:i'));
-
-            $table->addRow();
-            $table->addCell()->addText($this->translator->trans(id: 'endTime', domain: 'general'));
-            $table->addCell()->addText($item->getEnd()->format('H:i'));
-
-            $table->addRow();
-            $table->addCell()->addText($this->translator->trans(id: 'worker', domain: 'report'));
-            $table->addCell()->addText($item->getUser()->getEmail());
-
-            $table->addRow();
-            $table->addCell()->addText($this->translator->trans(id: 'work.onSight', domain: 'report'));
-            $table->addCell()->addText($this->translator->trans(id: ($item->getOnSite() ? 'yes' : 'no'), domain: 'general'));
-
-            $table->addRow();
-            $table->addCell()->addText($this->translator->trans(id: 'description', domain: 'general'));
-            $table->addCell()->addText($item->getDescription());
-        }
-
-        $section->addHeader()->addText($title);
-        $section->addFooter()->addText('Powered by open-datenschutzcenter.de');
-
-        // Saving the document as OOXML file...
-        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
-
-        // Create a temporal file in the system
-        $fileName = $data['title'] . '.docx';
-        $temp_file = tempnam(sys_get_temp_dir(), $fileName);
-
-        // Write in the temporal filepath
-        $objWriter->save($temp_file);
-
-        // Send the temporal file as response (as an attachment)
-        $response = new BinaryFileResponse($temp_file);
-        $response->setContentDisposition(
-            ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            $fileName
-        );
-
-        return $response;
-    }
-
     #[Route(path: '/global_tom', name: '_global_tom')]
     public function reportGlobalTom(
         DompdfWrapper      $wrapper,
@@ -411,6 +320,9 @@ class BerichtController extends BaseController
     )
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
         $audit = $auditTomRepository->findAllByTeam($team);
 
         if (count($audit) < 1) {
@@ -448,6 +360,9 @@ class BerichtController extends BaseController
         $id = $request->get('id');
 
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
 
         if ($id) {
             $daten = $vorfallRepository->findBy(['id'=>$id]);
@@ -490,6 +405,9 @@ class BerichtController extends BaseController
     {
         $id = $request->get('id');
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
 
         if ($id) {
             $policies = $policiesRepository->findBy(['id'=>$id]);
@@ -533,6 +451,9 @@ class BerichtController extends BaseController
 
         $id = $request->get('id');
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
 
         if ($id) {
             $clientRequest = $clientRequestRepository->findBy(['id'=>$id]);
@@ -574,6 +495,9 @@ class BerichtController extends BaseController
     {
         $id = $request->get('id');
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
 
         if ($id) {
             $software = $softwareRepository->findBy(['id'=>$id]);
@@ -617,6 +541,9 @@ class BerichtController extends BaseController
 
         $req = $request->get('id');
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
 
         if ($req) {
             $tom = $tomRepository->findBy(array('id' => $req));
@@ -660,12 +587,15 @@ class BerichtController extends BaseController
 
         $req = $request->get('id');
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
         $doc = $this->translator->trans(id: 'processing.directory', domain: 'vvt');
 
         if ($req) {
             $vvt = $vvtRepository->findBy(array('id' => $req));
-            $title = $this->translator->trans(id: 'processing.export', domain: 'vvt') . ' ' . $vvt[0]->getName();
-            $doc = $vvt[0]->getName();
+            $title = $this->translator->trans(id: 'processing.export', domain: 'vvt') . ' ' . ($vvt[0] ?? null)?->getName();
+            $doc = ($vvt[0] ?? null)?->getName();
         } else {
             $vvt = $vvtRepository->findBy(array('team' => $team, 'activ' => true));
             $title = $this->translator->trans(id: 'processing.directoryOf', domain: 'vvt') . $team->getName();
@@ -702,6 +632,9 @@ class BerichtController extends BaseController
     )
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
+        if (!$securityService->teamCheck($team)) {
+            return $this->redirectToRoute('dashboard');
+        }
         $users = $team->getMembers();
 
         $members = [];
@@ -709,7 +642,7 @@ class BerichtController extends BaseController
             $members[$item->getEmail()] = $item->getId();
         }
 
-        $form = $this->createForm(ReportExportType::class, ['action' => $this->generateUrl('bericht_reports'), 'method' => 'GET']);
+        $form = $this->createForm(ReportExportType::class, null, ['action' => $this->generateUrl('bericht_reports'), 'method' => 'GET']);
         $form->handleRequest($request);
 
         $title = $this->translator->trans(id: 'report.about.workReport', domain: 'bericht');
@@ -722,6 +655,8 @@ class BerichtController extends BaseController
                 $qb->expr()->between('s.date', ':von', ':bis')
             )
                 ->andWhere('s.activ = 1')
+                ->andWhere('s.team = :team')
+                ->setParameter('team', $team)
                 ->setParameter('von', $data['von'])
                 ->setParameter('bis', $data['bis']);
 
@@ -731,7 +666,7 @@ class BerichtController extends BaseController
                     ->setParameter('user', $data['user']);
             }
 
-            if ($data['report'] === 1) {
+            if ($data['report']) {
                 $qb->andWhere('s.inReport = 1');
             }
 
@@ -739,10 +674,6 @@ class BerichtController extends BaseController
 
             if (count($report) < 1) {
                 return $this->redirectNoReport();
-            }
-
-            if ($securityService->checkTeamAccessToData($team, $report[0])) {
-                return $this->redirectToRoute('dashboard');
             }
 
             // Create a new Word document
@@ -795,7 +726,7 @@ class BerichtController extends BaseController
             $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
 
             // Create a temporal file in the system
-            $fileName = $data['title'] . '.docx';
+            $fileName = str_replace(['/', '\\'], '-', $data['title']) . '.docx';
             $temp_file = tempnam(sys_get_temp_dir(), $fileName);
 
             // Write in the temporal filepath
