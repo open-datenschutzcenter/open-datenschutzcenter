@@ -5,7 +5,7 @@ on:
     inputs:
       reponame:
         description: 'the image name of the docker hub image'
-        default: 'h2invent/jitsi-admin-main'
+        default: 'ghcr.io/open-datenschutzcenter/application'
         required: true
         type: string
       directory:
@@ -26,16 +26,14 @@ on:
         description: 'the tags of the Dockerfile image'
         required: true
         type: string
-    secrets:
-      docker_username:
-        required: true
-      docker_password:
-        required: true
 
 jobs:
   push_to_registry:
     name: Build and Push Docker image
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
@@ -43,9 +41,9 @@ jobs:
       - name: Log in to Docker Registry
         uses: docker/login-action@v3
         with:
-          registry: git.h2-invent.com
-          username: ${{ secrets.docker_username }}
-          password: ${{ secrets.docker_password }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6

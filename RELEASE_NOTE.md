@@ -15,6 +15,7 @@ Sicherheitsupdate. Wir empfehlen allen Betreibern, es einzuspielen.
 Sichern Sie die Datenbank, den Ordner `data` und die Datei `secretStorage/.Halite.key`. Ohne diese Datei sind die verschlüsselten Daten nicht lesbar.
 
 ## Update Anleitung
+* **Neue Adresse des Docker-Images:** `ghcr.io/open-datenschutzcenter/application`. Ersetzen Sie damit `git.h2-invent.com/datenschutzcenter/application`. Unter der alten Adresse erscheinen keine neuen Versionen mehr.
 * Es gibt keine neuen Datenbank-Migrationen gegenüber 4.0.3.
 * `APP_SECRET`: Setzen Sie einen eigenen, zufälligen Wert, falls Sie bisher keinen gesetzt haben.
 * `CRON_TOKEN`: Nur nötig, wenn Sie den Cronjob über die Adresse `/cron/akademie_update` aufrufen. Ohne eigenen Wert ist diese Adresse jetzt gesperrt. Der Befehl `app:cron` funktioniert weiter.
