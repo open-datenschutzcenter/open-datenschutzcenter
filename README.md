@@ -90,6 +90,8 @@ Um Ihnen den Einstieg zu erleichtern, stellen wir ein Docker-Image sowie eine Do
 
 Für detaillierte Anleitungen besuchen Sie bitte unser [Wiki](https://github.com/H2-invent/open-datenschutzcenter/wiki/Get-Started).
 
+**Hinweis für neue Installationen:** Die Vorlage im Wiki stammt noch von H2 Invent und startet ein älteres Keycloak. Nutzen Sie sie bitte nur im internen Netz.
+
 Das bereitgestellte Docker-Compose-File installiert das ODC im Produktionsmodus und über HTTP. Bitte beachten Sie: Es werden keine TLS-Zertifikate eingerichtet. Diese Installation sollte daher ausschließlich intern oder hinter einem Reverse Proxy mit TLS-Terminierung betrieben werden.
 
 Zusätzlich zum ODC-Container werden ein Traefik Load Balancer, eine MySQL-Datenbank und ein Keycloak-Server eingerichtet. Alle Anwendungen können auch ohne das Docker Compose-File in Umgebungen wie Swarm oder Helm betrieben werden.
@@ -108,6 +110,19 @@ php bin/console app:user:unlink --all                # alle Konten
 ```
 
 Teams und Rollen bleiben erhalten. Bei der nächsten Anmeldung mit bestätigter E-Mail-Adresse wird das Konto neu verknüpft.
+
+### Keycloak und Datenbank: Was muss ich tun?
+Fast nichts. Version 4.2.1 läuft mit Ihrem bisherigen Keycloak und Ihrer bisherigen MariaDB weiter. Geprüft ist das mit Keycloak 20.0, 22.0 und 26.8 sowie MariaDB 10.6 und 12.3. Für Version 4.3.0 ist geplant, dass ein Knopf im Programm auch diese beiden aktualisiert, wenn sie auf demselben Server nur für das Datenschutzcenter laufen.
+
+**Bitte schalten Sie bis dahin „Passwort vergessen“ aus:**
+1. Öffnen Sie die Keycloak-Verwaltung und wählen Sie links oben den Bereich (Realm) für das Datenschutzcenter.
+2. Klicken Sie auf „Realm settings“ und dann auf „Login“.
+3. Schalten Sie „Forgot password“ aus.
+
+**Hat jemand sein Passwort vergessen?** Setzen Sie als Administrator ein neues:
+1. Klicken Sie in der Keycloak-Verwaltung auf „Users“ und auf die Person.
+2. Klicken Sie auf „Credentials“ und dann auf „Reset password“.
+3. Geben Sie zweimal ein vorläufiges Passwort ein und lassen Sie „Temporary“ eingeschaltet. Bei der nächsten Anmeldung wählt die Person ein eigenes.
 
 # Kooperation
 In Kooperation mit der [Professur "Datenschutz und Compliance"](https://www.unibw.de/datcom) des Forschungsinstituts Cyber Defence (CODE) der [Universität der Bundeswehr München](https://www.unibw.de/home) wurden:
