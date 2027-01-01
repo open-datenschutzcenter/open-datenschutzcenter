@@ -1,9 +1,9 @@
 {{ form_start(form, {'attr': {'action': path('team_delete', {'id':team.id}), 'method': 'POST'}}) }}
 <div class="modal-content">
-    <h3>{% trans with {'{teamName}': team.name} %}team.delete{% endtrans %}</h3>
-    {{ form_row(form.name) }}
+    <h3>{% trans with {'{teamName}': team.name|e} %}team.delete{% endtrans %}</h3>
+    {{ form_row(form.teamName) }}
 </div>
 <div class="modal-footer">
-    {{ form_row(form.save) }}
+    {{ form_row(form.submit) }}
 </div>
 {{ form_end(form) }}

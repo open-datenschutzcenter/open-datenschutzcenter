@@ -104,10 +104,11 @@ class VvtController extends BaseController
         VVTRepository      $vvtRepository,
     ): Response
     {
-        $team = $currentTeamService->getCurrentTeam($this->getUser());
+        $user = $this->getUser();
+        $team = $currentTeamService->getCurrentTeam($user);
         $vvt = $vvtRepository->find($request->get('id'));
 
-        if ($securityService->teamDataCheck($vvt, $team) === false) {
+        if (!$securityService->teamDataCheck($vvt, $team) || !$securityService->adminCheck($user, $team)) {
             return $this->redirectToRoute('vvt');
         }
         $approve = $approveService->approve($vvt, $this->getUser());

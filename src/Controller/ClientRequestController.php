@@ -10,6 +10,7 @@ use App\Form\Type\ClientRequestType;
 use App\Form\Type\ClientRequestViewType;
 use App\Repository\ClientRequestRepository;
 use App\Service\ClientPasswordHasher;
+use App\Service\ClientRequestLimiter;
 use App\Service\ClientRequestService;
 use App\Service\CurrentTeamService;
 use App\Service\NotificationService;
@@ -65,7 +66,7 @@ class ClientRequestController extends BaseController
     {
         $form = $this->createForm(ClientRequesCommentType::class);
         $form->handleRequest($request);
-        $clientRequest = $clientRequestRepository->findOneBy(['token' => $request->get('token'), 'team' => $team, 'open' => true]);
+        $clientRequest = $clientRequestRepository->findOneBy(['token' => $request->get('token'), 'team' => $team, 'open' => true, 'emailValid' => true]);
         if (!$clientRequest) {
             $this->addInfoMessage($this->translator->trans(id: 'noTicketMatched', domain: 'client_request'));
             return $this->redirectToRoute('client_index', ['slug' => $team->getSlug()]);
@@ -190,13 +191,16 @@ class ClientRequestController extends BaseController
         Request                 $request,
         ClientRequestRepository $clientRequestRepository,
         ClientPasswordHasher    $passwordHasher,
+        ClientRequestLimiter    $limiter,
     ): Response
     {
+        $status = Response::HTTP_OK;
         $form = $this->createForm(ClientRequestViewType::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $search = $form->getData();
-            $clientRequest = $clientRequestRepository->findOneBy([
+            $allowed = $limiter->allowLogin($request->getClientIp(), $search['uuid']);
+            $clientRequest = !$allowed ? null : $clientRequestRepository->findOneBy([
                 'uuid' => $search['uuid'],
                 'email' => $search['email'],
                 'team' => $team,
@@ -208,15 +212,21 @@ class ClientRequestController extends BaseController
                     $clientRequest->setPassword($passwordHasher->hash($search['password']));
                     $this->em->flush();
                 }
+                $limiter->loginSucceeded($search['uuid']);
+                if (!$clientRequest->getEmailValid()) {
+                    $this->addInfoMessage($this->translator->trans(id: 'confirmEmailFirst', domain: 'client_request'));
+                    return $this->redirectToRoute('client_index', ['slug' => $team->getSlug()]);
+                }
                 return $this->redirectToRoute('client_show', ['slug' => $team->getSlug(), 'token' => $clientRequest->getToken()]);
             }
-            $this->addErrorMessage($this->translator->trans(id: 'login.error.retry', domain: 'client_request'));
+            $this->addErrorMessage($this->translator->trans(id: $allowed ? 'login.error.retry' : 'tooManyAttempts', domain: 'client_request'));
+            $status = $allowed ? Response::HTTP_OK : Response::HTTP_TOO_MANY_REQUESTS;
         }
 
         return $this->render('client_request/index.html.twig', [
             'form' => $form->createView(),
             'team' => $team,
-        ]);
+        ], new Response(status: $status));
     }
 
     #[Route(path: '/client-requests/internalNote', name: 'client_requests_internal_note')]
@@ -302,13 +312,18 @@ class ClientRequestController extends BaseController
         ClientRequestService $clientRequestService,
         NotificationService  $notificationService,
         ClientPasswordHasher $passwordHasher,
+        ClientRequestLimiter $limiter,
     ): Response
     {
         $form = $clientRequestService->newRequest($team);
         $form->handleRequest($request);
 
         $errors = array();
-        if ($form->isSubmitted() && $form->isValid()) {
+        $status = Response::HTTP_OK;
+        if ($form->isSubmitted() && $form->isValid() && !$limiter->allowRequest($request->getClientIp(), $form->getData()->getEmail())) {
+            $this->addErrorMessage($this->translator->trans(id: 'tooManyAttempts', domain: 'client_request'));
+            $status = Response::HTTP_TOO_MANY_REQUESTS;
+        } elseif ($form->isSubmitted() && $form->isValid()) {
             $clientRequest = $form->getData();
             $clientRequest->setPassword($passwordHasher->hash($clientRequest->getPassword()));
 
@@ -341,14 +356,16 @@ class ClientRequestController extends BaseController
                     $notificationService->sendRequestVerify($content, $clientRequest->getEmail());
                 }
                 $this->em->flush();
-                return $this->redirectToRoute('client_show', ['slug' => $team->getSlug(), 'token' => $clientRequest->getToken()]);
+                // Ticket id and access only go to the mailbox, because the address may belong to someone else.
+                $this->addSuccessMessage($this->translator->trans(id: 'requestSent', domain: 'client_request'));
+                return $this->redirectToRoute('client_index', ['slug' => $team->getSlug()]);
             }
         }
         return $this->render('client_request/new.html.twig', [
             'form' => $form->createView(),
             'errors' => $errors,
             'team' => $team
-        ]);
+        ], new Response(status: $status));
     }
 
     #[Route(path: '/client-requests/show', name: 'client_requests_show')]
@@ -384,7 +401,7 @@ class ClientRequestController extends BaseController
         ClientRequestRepository $clientRequestRepository
     ): Response
     {
-        $clientRequest = $clientRequestRepository->findOneBy(['token' => $request->get('token'), 'team' => $team, 'open' => true]);
+        $clientRequest = $clientRequestRepository->findOneBy(['token' => $request->get('token'), 'team' => $team, 'open' => true, 'emailValid' => true]);
 
         if ($clientRequest) {
             $form = $this->createForm(ClientRequesCommentType::class);
@@ -411,7 +428,12 @@ class ClientRequestController extends BaseController
         $clientRequest = $clientRequestRepository->findOneBy(['uuid' => $request->get('token'), 'team' => $team]);
         if ($clientRequest) {
             if (!$clientRequest->getEmailValid()) {
+                // Mail programs open links by themselves, so only the button confirms the address.
+                if (!$request->isMethod('POST') || !$this->isCsrfTokenValid('action', (string)$request->request->get('_token'))) {
+                    return $this->render('client_request/confirm.html.twig', ['data' => $clientRequest, 'team' => $team]);
+                }
                 $clientRequest->setEmailValid(true);
+                $clientRequest->setToken($clientRequestService->newToken());
                 $this->em->persist($clientRequest);
                 $this->em->flush();
 
@@ -419,9 +441,9 @@ class ClientRequestController extends BaseController
                 foreach ($clientRequest->getTeam()->getAdmins() as $admin) {
                     $notificationService->sendRequestNew($contentInternal, $admin->getEmail());
                 }
-                $content = $this->translator->trans(id: 'email.verify', domain: 'client_request');
+                $content = $this->translator->trans(id: 'email.verified', domain: 'client_request');
                 $clientRequestService->newComment($clientRequest, $content, $clientRequest->getName(), 1);
-                $this->addSuccessMessage($this->translator->trans(id: 'email.verify', domain: 'client_request'));
+                $this->addSuccessMessage($this->translator->trans(id: 'email.verified', domain: 'client_request'));
             } else {
                 $this->addInfoMessage($this->translator->trans(id: 'email.alreadyVerified', domain: 'client_request'));
             }

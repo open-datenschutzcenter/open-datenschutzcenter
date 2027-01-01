@@ -50,3 +50,10 @@ noOpenTicket: Es wurde kein offenes Ticket gefunden
 email:
   verified: Email wurde erfolgreich verifiziert
   alreadyVerified: Email bereits verifiziert
+requestSent: Danke, Ihre Anfrage ist gespeichert. Wir haben Ihnen eine E-Mail geschickt. Bitte bestätigen Sie darin Ihre Adresse. Die E-Mail enthält auch Ihre Ticket ID, mit der Sie die Anfrage hier öffnen können.
+confirmEmailFirst: Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse über den Link in unserer E-Mail.
+tooManyAttempts: Zu viele Versuche. Bitte warten Sie eine Weile und versuchen Sie es dann noch einmal.
+confirmation:
+  title: E-Mail-Adresse bestätigen
+  text: Haben Sie diese Anfrage gestellt? Dann bestätigen Sie bitte Ihre E-Mail-Adresse. Falls nicht, schließen Sie diese Seite einfach.
+  button: Ja, E-Mail-Adresse bestätigen

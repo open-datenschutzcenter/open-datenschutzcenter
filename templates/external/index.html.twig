@@ -19,11 +19,11 @@
 
                 <div>
                     <div>
-                        <h3>{% trans with {'{video}': team.video} %}videoConference.about{% endtrans %}</h3>
+                        <h3>{% trans with {'{video}': team.video|e} %}videoConference.about{% endtrans %}</h3>
                     </div>
                     <div>
                         <p>{% trans %}disclaimer.jitsi{% endtrans %}</p>
-                        <a href="{{ team.video }}/{{ hash }}" target="_blank"
+                        <a href="{{ team.video|web_link }}/{{ hash }}" target="_blank"
                            referrerpolicy="no-referrer">{% trans %}to.videoConference{% endtrans %}</a>
                     </div>
                     <div>
@@ -41,7 +41,7 @@
                     <div>
                         <p>{% trans %}disclaimer.external{% endtrans %}</p>
 
-                        <a href="{{ team.externalLink }}" target="_blank"
+                        <a href="{{ team.externalLink|web_link }}" target="_blank"
                            referrerpolicy="no-referrer">{% trans %}to.document{% endtrans %}</a>
                     </div>
                     <div>

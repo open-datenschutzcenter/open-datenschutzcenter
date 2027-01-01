@@ -43,6 +43,9 @@ class MailerService
             $message->attach($data['body'], $data['filename'], $data['type']);
         }
 
+        if (!PgpKeyChecker::isUsable($pgp)) {
+            throw new \InvalidArgumentException('The PGP key cannot be used.');
+        }
         $gpg = new GPG();
         $privat = new PublicKey($pgp);
         $data = $gpg->encrypt($privat, $content);

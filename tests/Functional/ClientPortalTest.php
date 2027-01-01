@@ -3,7 +3,7 @@
 namespace App\Tests\Functional;
 
 use App\Entity\{ClientComment, ClientRequest, Team};
-use App\Service\ClientPasswordHasher;
+use App\Service\{ClientPasswordHasher, ClientRequestService};
 use DoctrineMigrations\Version20261231120000;
 use Doctrine\DBAL\Schema\Schema;
 use Psr\Log\NullLogger;
@@ -17,6 +17,7 @@ class ClientPortalTest extends FunctionalTestCase
     {
         parent::setUp();
         $this->team = $this->fixtures->team('Alpha');
+        static::getContainer()->get('cache.rate_limiter')->clear();
     }
 
     public function testNewRequestStoresNoReadablePassword(): void
@@ -27,10 +28,21 @@ class ClientPortalTest extends FunctionalTestCase
             'client_request[password]' => self::PASSWORD, 'client_request[description]' => 'Bitte um Auskunft', 'client_request[gdpr]' => '1',
         ]);
         $this->client->submit($form);
-        self::assertTrue($this->client->getResponse()->isRedirect(), (string)$this->client->getCrawler()->filter('form')->text(''));
+        self::assertSame('/client/alpha', $this->client->getResponse()->headers->get('Location'), 'The address could belong to someone else.');
+        self::assertEmailCount(1);
 
         $request = $this->em->getRepository(ClientRequest::class)->findOneBy(['email' => 'kim@example.org']);
         self::assertStringStartsWith('$', $request->getPassword());
+        self::assertEmailHtmlBodyContains(self::getMailerMessage(), $request->getUuid());
+        $this->get('/client/alpha');
+        $page = $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Ihre Anfrage ist gespeichert', $page);
+        self::assertStringNotContainsString($request->getUuid(), $page);
+
+        self::assertFalse($this->login($request, self::PASSWORD), 'The address is not confirmed yet.');
+        self::assertSame(302, $this->get('/client/alpha/show?token=' . $request->getToken()));
+        $this->confirm($request);
+        self::assertSame(302, $this->get('/client/alpha/show?token=' . $request->getToken()), 'Confirming creates a new token.');
         self::assertTrue($this->login($request, self::PASSWORD));
         self::assertFalse($this->login($request, 'falsch'));
     }
@@ -84,9 +96,59 @@ class ClientPortalTest extends FunctionalTestCase
     {
         $this->fixtures->user('admin@example.org', $this->team, true);
         $request = $this->request('x', false);
-        self::assertSame(302, $this->get('/client/alpha/verify?token=' . $request->getUuid()), $this->lastError);
+        self::assertSame(200, $this->get('/client/alpha/verify?token=' . $request->getUuid()), $this->lastError);
+        self::assertSame(200, $this->post('/client/alpha/verify?token=' . $request->getUuid()));
+        self::assertFalse($this->reload($request)->getEmailValid(), 'Opening the link alone confirms nothing.');
+        $this->confirm($request);
         self::assertTrue($this->reload($request)->getEmailValid());
         self::assertEmailCount(2);
+        self::assertSame(302, $this->get('/client/alpha/verify?token=' . $request->getUuid()));
+    }
+
+    public function testPasswordAttemptsAreLimited(): void
+    {
+        $request = $this->request((new ClientPasswordHasher())->hash('geheim'));
+        $other = $this->request((new ClientPasswordHasher())->hash('neu'));
+        for ($i = 0; $i < 10; $i++) {
+            self::assertFalse($this->login($request, 'falsch'));
+            self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        }
+        self::assertFalse($this->login($request, 'geheim'));
+        self::assertSame(429, $this->client->getResponse()->getStatusCode());
+        self::assertStringContainsString('Zu viele Versuche', $this->client->getResponse()->getContent());
+        self::assertTrue($this->login($other, 'neu'), 'Other tickets still work.');
+    }
+
+    public function testRequestsForOneAddressAreLimited(): void
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $this->get('/client/alpha/new');
+            $this->client->submit($this->client->getCrawler()->filter('form[name=client_request]')->form([
+                'client_request[title]' => 'Auskunft', 'client_request[name]' => 'Kim', 'client_request[email]' => $i % 2 ? 'Kim@example.org' : 'kim@example.org',
+                'client_request[password]' => self::PASSWORD, 'client_request[description]' => 'Text', 'client_request[gdpr]' => '1',
+            ]));
+            self::assertSame($i < 5 ? 302 : 429, $this->client->getResponse()->getStatusCode());
+        }
+        self::assertSame(5, $this->em->getRepository(ClientRequest::class)->count([]));
+    }
+
+    public function testCommentIsKeptWhenTheStoredKeyIsUnusable(): void
+    {
+        $request = $this->request('x');
+        $request->setPgp('kein Schlüssel');
+        $this->em->flush();
+        $request = $this->reload($request);
+        self::assertTrue(static::getContainer()->get(ClientRequestService::class)->newComment($request, 'Antwort', 'Team', 1));
+        self::assertSame(1, $this->em->getRepository(ClientComment::class)->count([]));
+    }
+
+    public function testPortalShowsTheTeamNameAsText(): void
+    {
+        $this->team->setName('<img src=x onerror=alert(1)>');
+        $this->em->flush();
+        self::assertSame(200, $this->get('/client/alpha'));
+        self::assertStringNotContainsString('<img src=x', $this->client->getResponse()->getContent());
+        self::assertStringContainsString('&lt;img src=x', $this->client->getResponse()->getContent());
     }
 
     private function request(string $password, bool $valid = true): ClientRequest
@@ -94,6 +156,15 @@ class ClientPortalTest extends FunctionalTestCase
         return $this->fixtures->create(ClientRequest::class, [
             'team' => $this->team, 'activ' => 1, 'open' => true, 'emailValid' => $valid, 'email' => 'person@example.org', 'password' => $password,
         ]);
+    }
+
+    private function confirm(ClientRequest $request): void
+    {
+        $this->get('/client/alpha/verify?token=' . $request->getUuid());
+        $form = $this->client->getCrawler()->filter('form.action-form')->form();
+        $this->em->clear();
+        $this->client->submit($form);
+        self::assertSame(302, $this->client->getResponse()->getStatusCode());
     }
 
     private function login(ClientRequest $request, string $password, string $slug = 'alpha'): bool

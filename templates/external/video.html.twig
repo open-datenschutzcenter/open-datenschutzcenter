@@ -6,9 +6,9 @@
 
 {% block body %}
     <div>
-        <h2>{% trans with {'{video}': team.video} %}videoConference.about{% endtrans %}</h2>
+        <h2>{% trans with {'{video}': team.video|e} %}videoConference.about{% endtrans %}</h2>
         <div id="meet"></div>
-        <p>{% trans with {'{video}': team.video} %}videoConference.disclaimer{% endtrans %}</p>
+        <p>{% trans with {'{video}': team.video|e} %}videoConference.disclaimer{% endtrans %}</p>
     </div>
 {% endblock %}
 

@@ -6,8 +6,8 @@
 {% endblock %}
 
 {% block CTA %}
-    {# TODO Can vvtdatenkategorie.team really be null? #}
-    {% if vvtdatenkategorie.team is null or current_team == vvtdatenkategorie.team %}
+    {# Categories without a team are defaults that all teams share, only super admins change them. #}
+    {% if vvtdatenkategorie.team is null ? is_granted('ROLE_ADMIN') : current_team == vvtdatenkategorie.team %}
         <a href="{{ path('app_vvtdatenkategorie_edit',{'id': vvtdatenkategorie.id}) }}" class="btn">
             <span>{% trans from 'general' %}edit{% endtrans %}</span>
         </a>

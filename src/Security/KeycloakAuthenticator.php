@@ -199,10 +199,22 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
         if ($settings) {
             switch ($settings->getGroupMapping()) {
                 case Settings::KEYCLOAK_GROUP_MAPPING:
-                    $user->setTeams(teams: $this->getTeamsFromKeycloakGroups(keycloakUser: $keycloakUser));
+                    $teams = $this->getTeamsFromKeycloakGroups(keycloakUser: $keycloakUser);
+                    $user->setTeams(teams: $teams);
+                    $this->revokeAdminRoles($user, static fn(Team $team): bool => !$teams->contains($team));
                     break;
                 case Settings::API_GROUP_MAPPING:
                     $teams = $this->syncApiGroups($keycloakUser);
+                    if ($teams === null) {
+                        // The group service did not answer properly, so nothing is known about the groups.
+                        break;
+                    }
+                    // Only teams created by this mapping are immutable, all others are managed by hand.
+                    $isRevoked = static fn(Team $team): bool => $team->isImmutable() && !$teams->contains($team);
+                    foreach (array_filter($this->teamRepository->findBy(['immutable' => true]), $isRevoked) as $team) {
+                        $user->removeTeam($team);
+                    }
+                    $this->revokeAdminRoles($user, $isRevoked);
                     foreach ($teams as $team) {
                         $user->addTeam($team);
                         if ($this->groupApiGrantAdmin) {
@@ -220,10 +232,31 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
     }
 
     /**
-     * @param ResourceOwnerInterface $keycloakUser
-     * @return Collection<Team>
+     * Team admins have access to their team even if they are not a member, so the role has to go with the group.
+     * Super admins manage all teams anyway and keep their roles.
+     *
+     * @param callable(Team): bool $isRevoked
      */
-    private function syncApiGroups(ResourceOwnerInterface $keycloakUser): Collection {
+    private function revokeAdminRoles(User $user, callable $isRevoked): void
+    {
+        if ($user->hasRole('ROLE_ADMIN')) {
+            return;
+        }
+        foreach ($user->getAdminRoles()->toArray() as $team) {
+            if ($isRevoked($team)) {
+                $team->removeAdmin($user);
+                $user->getAdminRoles()->removeElement($team);
+                $this->logger->notice('Admin role revoked, the user is no longer in the group of the team.', [
+                    'user' => $user->getId(), 'team' => $team->getId(),
+                ]);
+            }
+        }
+    }
+
+    /**
+     * @return Collection<Team>|null null if the groups could not be read
+     */
+    private function syncApiGroups(ResourceOwnerInterface $keycloakUser): ?Collection {
         try {
             $userId = $keycloakUser->toArray()[$this->groupApiUserId];
             $response = $this->groupClient->request('GET', "/v1/users/$userId/rbac-structure");
@@ -242,7 +275,7 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
             return $this->createTeams($roleGroups, $groups);
         } catch (\Throwable $e) {
             $this->logger->error("Exception \"{$e->getMessage()}\" at {$e->getFile()} line {$e->getLine()}");
-            return new ArrayCollection();
+            return null;
         }
     }
 

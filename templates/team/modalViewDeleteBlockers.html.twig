@@ -1,5 +1,5 @@
 <div class="modal-content">
-    <h3>{% trans with {'{teamName}': team.name} %}team.delete{% endtrans %}</h3>
+    <h3>{% trans with {'{teamName}': team.name|e} %}team.delete{% endtrans %}</h3>
     <p>{% trans %}team.deletionBlocked{% endtrans %}</p>
     <ul>
         {% for blocker in team.deleteBlockers %}

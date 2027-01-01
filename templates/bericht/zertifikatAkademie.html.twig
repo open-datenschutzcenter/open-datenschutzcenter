@@ -58,9 +58,9 @@
 
             <p style="text-align: center">
                 {% trans with {
-                    '{username}': user.username,
-                    '{email}': user.email,
-                    '{lessonTitle}': daten.kurs.title,
+                    '{username}': user.username|e,
+                    '{email}': user.email|e,
+                    '{lessonTitle}': daten.kurs.title|e,
                     '{finishedAt}': daten.ende|date('d.m.Y')
                 } %}
                     certification.text

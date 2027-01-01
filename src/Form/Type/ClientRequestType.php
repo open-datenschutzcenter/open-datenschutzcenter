@@ -19,6 +19,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
 
 class ClientRequestType extends AbstractType
 {
@@ -26,7 +27,7 @@ class ClientRequestType extends AbstractType
     {
 
         $builder
-            ->add('title', TextType::class, ['label' => 'Betreff', 'required' => true, 'translation_domain' => 'form'])
+            ->add('title', TextType::class, ['constraints' => [new Length(max: 500)], 'label' => 'Betreff', 'required' => true, 'translation_domain' => 'form'])
             ->add('item', ChoiceType::class, [
                 'choices' => [
                     'Ich weiß nicht, welchen Grund ich angeben soll' => 0,
@@ -44,11 +45,11 @@ class ClientRequestType extends AbstractType
                 'help' => 'Wenn Sie nicht wissen, welchen Grund nach der DSGVO Sie angeben müssen werden wir entsprechend Ihrer Beschreibung den Grund nachträglich eintragen',
                 'required' => true
             ])
-            ->add('email', TextType::class, ['label' => 'Email Adresse', 'required' => true, 'help' => 'Wir nutzen diese Email Adresse um Ihnen Updates zu Ihrer Anfrage zu schicken. Sie müssen die Email Adresse nach dem Absenden bestätigen.', 'translation_domain' => 'form'])
-            ->add('name', TextType::class, ['label' => 'Name des Antragstellers', 'required' => true, 'translation_domain' => 'form'])
-            ->add('password', PasswordType::class, ['label' => 'Zugangspasswort festlegen', 'required' => true, 'help' => 'Für jede Anfrage muss ein neues Passwort festgelegt werden. Bitte verwenden Sie ihr Passwort nur einmal um Ihre Daten bestmöglich zu schützen.', 'translation_domain' => 'form'])
-            ->add('description', TextareaType::class, ['attr' => ['rows' => 10], 'label' => 'Beschreibung der Anfrage', 'required' => true, 'translation_domain' => 'form'])
-            ->add('pgp', TextareaType::class, ['attr' => ['rows' => 12], 'label' => 'OpenPGP Public Key für die Verschlüsselung von Emails.', 'required' => false, 'translation_domain' => 'form', 'help' => 'Alle Benachrichtigungen werden mit Ihrem öffentlichen PGP Schlüssel verschlüsselt'])
+            ->add('email', TextType::class, ['constraints' => [new Length(max: 254)], 'label' => 'Email Adresse', 'required' => true, 'help' => 'Wir nutzen diese Email Adresse um Ihnen Updates zu Ihrer Anfrage zu schicken. Sie müssen die Email Adresse nach dem Absenden bestätigen.', 'translation_domain' => 'form'])
+            ->add('name', TextType::class, ['constraints' => [new Length(max: 500)], 'label' => 'Name des Antragstellers', 'required' => true, 'translation_domain' => 'form'])
+            ->add('password', PasswordType::class, ['constraints' => [new Length(max: 1000)], 'label' => 'Zugangspasswort festlegen', 'required' => true, 'help' => 'Für jede Anfrage muss ein neues Passwort festgelegt werden. Bitte verwenden Sie ihr Passwort nur einmal um Ihre Daten bestmöglich zu schützen.', 'translation_domain' => 'form'])
+            ->add('description', TextareaType::class, ['constraints' => [new Length(max: 50000)], 'attr' => ['rows' => 10], 'label' => 'Beschreibung der Anfrage', 'required' => true, 'translation_domain' => 'form'])
+            ->add('pgp', TextareaType::class, ['constraints' => [new Length(max: 50000)], 'attr' => ['rows' => 12], 'label' => 'OpenPGP Public Key für die Verschlüsselung von Emails.', 'required' => false, 'translation_domain' => 'form', 'help' => 'Alle Benachrichtigungen werden mit Ihrem öffentlichen PGP Schlüssel verschlüsselt'])
             ->add('gdpr', CheckboxType::class, ['label' => 'Ich habe die Datenschutzhinweise gelesen und akzeptiere die Verarbeitung meiner Daten. Diese Verarbeitung ist notwendig, damit wir Ihre Anfrage beantworten können.', 'required' => true, 'translation_domain' => 'form'])
             ->add('firstname', TextType::class, ['label' => 'Vorname', 'required' => false, 'translation_domain' => 'form'])
             ->add('lastname', TextType::class, ['label' => 'Nachname', 'required' => false, 'translation_domain' => 'form'])

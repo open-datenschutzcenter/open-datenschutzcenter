@@ -17,11 +17,6 @@
             {% trans %}request.closed{% endtrans %}
         </div>
     {% endif %}
-    {% if not data.emailValid %}
-        <div class="card-outlined mb-5">
-            {% trans %}emailVerificationDisclaimer{% endtrans %}
-        </div>
-    {% endif %}
     {% if not data.validUser %}
         <div class="card-outlined mb-5">
             {% trans %}cannotVerify{% endtrans %}
