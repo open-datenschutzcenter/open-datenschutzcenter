@@ -112,7 +112,7 @@ class Forms
         return $this->uploadFile;
     }
 
-    public function setUploadFile(File $upload = null)
+    public function setUploadFile(?File $upload = null)
     {
         $this->uploadFile = $upload;
 

@@ -104,7 +104,7 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
      */
     public function start(
         Request $request,
-        AuthenticationException $authException = null,
+        ?AuthenticationException $authException = null,
     ): RedirectResponse
     {
         $targetUrl = $this->router->generate('login_keycloak');
@@ -335,7 +335,7 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
         return $this->getTeam($group, $parent);
     }
 
-    private function getTeam(array $group, Team $parent = null): Team {
+    private function getTeam(array $group, ?Team $parent = null): Team {
         $team = $this->teamRepository->findOneBy([
             'immutable' => 1,
             'name' => $group['displayName'],

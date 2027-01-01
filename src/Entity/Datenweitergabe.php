@@ -346,7 +346,7 @@ class Datenweitergabe
         return $this;
     }
 
-    public function setUploadFile(File $upload = null)
+    public function setUploadFile(?File $upload = null)
     {
         $this->uploadFile = $upload;
 
