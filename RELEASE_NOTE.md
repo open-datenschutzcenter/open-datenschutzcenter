@@ -13,6 +13,7 @@ Sicherheitsupdate. Wir empfehlen allen Betreibern, es einzuspielen.
 ## Bug fixes
 * Kundenportal: Bestätigungslink führt nicht mehr zu Fehler 500 (#321)
 * Import-Seite, Tätigkeitsbericht und PDF einer einzelnen Kundenanfrage funktionieren wieder
+* TOM-Bericht (PDF): Jede Maßnahme steht wieder unter ihrer eigenen Überschrift. Seit 2023 waren die meisten Texte verschoben und die Zugangskontrolle fehlte. Die gespeicherten Daten waren richtig, bitte prüfen Sie aber bereits weitergegebene Berichte (#315)
 
 ## Vor dem Update
 Sichern Sie die Datenbank, den Ordner `data` und die Datei `secretStorage/.Halite.key`. Ohne diese Datei sind die verschlüsselten Daten nicht lesbar.
