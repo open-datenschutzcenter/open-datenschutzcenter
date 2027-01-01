@@ -94,6 +94,21 @@ Das bereitgestellte Docker-Compose-File installiert das ODC im Produktionsmodus 
 
 Zusätzlich zum ODC-Container werden ein Traefik Load Balancer, eine MySQL-Datenbank und ein Keycloak-Server eingerichtet. Alle Anwendungen können auch ohne das Docker Compose-File in Umgebungen wie Swarm oder Helm betrieben werden.
 
+## Keycloak einrichten
+### Konten verknüpfen
+Wer zu einem Team eingeladen wurde, wird bei der ersten Anmeldung über die E-Mail-Adresse mit diesem Konto verknüpft. Dafür muss die Adresse in Keycloak bestätigt sein. Zeigt das ODC „Ihr Konto muss noch geprüft werden“, steht der Grund im Log des ODC.
+
+**E-Mail-Adresse ohne Mailserver bestätigen:** Prüfen Sie zuerst, ob das Keycloak-Konto wirklich dieser Person gehört. Öffnen Sie dann in der Keycloak-Verwaltung Ihren Realm, „Users“ und die Person. Schalten Sie „Email verified“ ein und speichern Sie.
+
+**Nach einem neu aufgesetzten Keycloak** sind die Konten noch mit dem alten verknüpft. Lösen Sie die Verknüpfung im Ordner des ODC, im Docker-Container unter `/var/www/html`:
+
+```sh
+php bin/console app:user:unlink person@example.org   # ein Konto
+php bin/console app:user:unlink --all                # alle Konten
+```
+
+Teams und Rollen bleiben erhalten. Bei der nächsten Anmeldung mit bestätigter E-Mail-Adresse wird das Konto neu verknüpft.
+
 # Kooperation
 In Kooperation mit der [Professur "Datenschutz und Compliance"](https://www.unibw.de/datcom) des Forschungsinstituts Cyber Defence (CODE) der [Universität der Bundeswehr München](https://www.unibw.de/home) wurden:
 * das Open Datenschutzcenter im Rahmen der [Masterarbeit](docs/Masterarbeit_loeschkonzepte.pdf) von Herrn Juister um die Funktion zum Dokumentieren von Löschkonzepten ergänzt.

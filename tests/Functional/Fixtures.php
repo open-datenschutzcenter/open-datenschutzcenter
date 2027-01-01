@@ -28,7 +28,7 @@ class Fixtures
     public function user(string $email, ?Team $team, bool $admin = false, array $roles = [], Team|null|false $academy = false): User
     {
         $user = $this->create(User::class, [
-            'email' => $email, 'username' => $email, 'keycloakId' => $email, 'roles' => $roles, 'akademieUser' => $academy === false ? $team : $academy,
+            'email' => $email, 'username' => $email, 'roles' => $roles, 'akademieUser' => $academy === false ? $team : $academy,
         ]);
         if ($team) {
             $user->addTeam($team);

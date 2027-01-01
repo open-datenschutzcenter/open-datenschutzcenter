@@ -2,21 +2,35 @@
 {% trans_default_domain 'dashboard' %}
 
 {% block content %}
-    <div class="card-outlined w-1/2 mx-auto">
+    <div class="card-outlined max-w-xl mx-auto">
         <div>
-            <h2>{% trans %}noTeam{% endtrans %}</h2>
+            <h2>{{ (user ? 'noTeam' : (notLinked ? 'notLinked' : 'notSignedIn'))|trans }}</h2>
         </div>
         <div>
-            {% if APP_DEMO %}
+            {% if not user and notLinked %}
+                <p>{% trans %}notLinkedHelp{% endtrans %}</p>
+                <hr class="my-5">
+                <div class="flex flex-wrap gap-2">
+                    <a href="mailto:{{ supportMail }}" class="btn">{% trans %}supportRequest{% endtrans %}</a>
+                    <a href="{{ path('logout_keycloak') }}" class="btn">{% trans %}logout{% endtrans %}</a>
+                </div>
+            {% elseif not user %}
+                <p>{% trans %}notSignedInHelp{% endtrans %}</p>
+                <hr class="my-5">
+                <a href="{{ path('login_keycloak') }}" class="btn">{% trans %}signIn{% endtrans %}</a>
+            {% elseif APP_DEMO %}
                 <p>{% trans %}createTeamHelp{% endtrans %}</p>
                 <a href="{{ path('no_team_create') }}" class="btn btn-create mt-5">
                     {% trans from 'team' %}team.create{% endtrans %}
                 </a>
             {% else %}
                 <p>{% trans %}noTeamHelp{% endtrans %}</p>
+                <p class="mt-5">{% trans %}signedInAs{% endtrans %}: {{ user.email }}</p>
                 <hr class="my-5">
-                <a href="mailto:{{ supportMail }}" class="btn">{% trans %}supportRequest{% endtrans %}</a>
-                <a href="{{ path('logout_keycloak') }}" class="btn">{% trans %}logout{% endtrans %}</a>
+                <div class="flex flex-wrap gap-2">
+                    <a href="mailto:{{ supportMail }}" class="btn">{% trans %}supportRequest{% endtrans %}</a>
+                    <a href="{{ path('logout_keycloak') }}" class="btn">{% trans %}logout{% endtrans %}</a>
+                </div>
             {% endif %}
         </div>
     </div>

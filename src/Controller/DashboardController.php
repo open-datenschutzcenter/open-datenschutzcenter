@@ -134,7 +134,7 @@ class DashboardController extends BaseController
     }
 
     #[Route(path: '/no_team', name: 'no_team')]
-    public function noTeam(): Response
+    public function noTeam(Request $request): Response
     {
         if ($this->getUser()) {
             if (count($this->getUser()->getTeams())) {
@@ -149,6 +149,7 @@ class DashboardController extends BaseController
         }
         return $this->render('dashboard/noteam.html.twig', [
             'user' => $this->getUser(),
+            'notLinked' => $request->query->has('notLinked'),
         ]);
     }
 

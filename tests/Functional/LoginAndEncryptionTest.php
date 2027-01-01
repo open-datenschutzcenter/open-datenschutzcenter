@@ -6,6 +6,9 @@ use App\Entity\{Settings, Team, User, Vorfall};
 use KnpU\OAuth2ClientBundle\Client\{ClientRegistry, OAuth2ClientInterface};
 use League\OAuth2\Client\Token\AccessToken;
 use Stevenmaguire\OAuth2\Client\Provider\KeycloakResourceOwner;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -28,6 +31,64 @@ class LoginAndEncryptionTest extends FunctionalTestCase
         self::assertSame('keycloak-id', $this->reload($user)->getKeycloakId());
         self::assertSame(200, $this->get('/vvt'));
         self::assertSame(302, $this->get('/manage_teams'), 'Only super admins manage teams.');
+    }
+
+    /** @dataProvider unclearAccounts */
+    public function testUnclearAccountsAreNotLinked(?string $keycloakId, array $data): void
+    {
+        $user = $this->fixtures->user('kim@example.org', $this->fixtures->team('Alpha'), true);
+        $user->setKeycloakId($keycloakId);
+        $this->em->flush();
+
+        [$target] = $this->loginWithKeycloak('kim@example.org', [], $data);
+
+        self::assertSame('/no_team?notLinked=1', $target);
+        self::assertSame($keycloakId, $this->reload($user)->getKeycloakId());
+        self::assertSame(302, $this->get('/vvt'));
+        self::assertSame(200, $this->get($target));
+        self::assertStringContainsString('Ihr Konto muss noch geprüft werden', $this->client->getResponse()->getContent());
+        self::assertSame(302, $this->get('/logout_keycloak'));
+        self::assertStringContainsString('openid-connect/logout', $this->client->getResponse()->headers->get('Location'));
+    }
+
+    public static function unclearAccounts(): array
+    {
+        return [
+            'address not confirmed' => [null, ['email_verified' => false]],
+            'nothing known about the address' => [null, ['email_verified' => null]],
+            'linked already' => ['other-id', []],
+        ];
+    }
+
+    public function testLinkedAccountsNeedNoConfirmedAddress(): void
+    {
+        $user = $this->fixtures->user('kim@example.org', $this->fixtures->team('Alpha'));
+        $user->setKeycloakId('keycloak-id');
+        $this->em->flush();
+        self::assertSame('/', $this->loginWithKeycloak('kim.new@example.org', [], ['email_verified' => false])[0]);
+        self::assertSame('kim.new@example.org', $this->reload($user)->getEmail());
+    }
+
+    public function testNewAccountsNeedNoConfirmedAddress(): void
+    {
+        self::assertSame('/', $this->loginWithKeycloak('new@example.org', [], ['email_verified' => false])[0]);
+    }
+
+    public function testUnlinkedAccountsAreLinkedAgain(): void
+    {
+        $user = $this->fixtures->user('kim@example.org', $this->fixtures->team('Alpha'), true);
+        $user->setKeycloakId('old-id');
+        $this->em->flush();
+
+        $command = new CommandTester((new Application(static::$kernel))->find('app:user:unlink'));
+        self::assertSame(Command::INVALID, $command->execute([]));
+        self::assertSame(Command::FAILURE, $command->execute(['email' => 'nobody@example.org']));
+        self::assertSame(Command::SUCCESS, $command->execute(['email' => 'kim@example.org']));
+        self::assertSame('/', $this->loginWithKeycloak('kim@example.org', [])[0]);
+
+        $user = $this->reload($user);
+        self::assertSame('keycloak-id', $user->getKeycloakId());
+        self::assertSame(['Alpha'], $this->names($user->getAdminRoles()));
     }
 
     public function testSuperAdminRoleComesFromKeycloak(): void
@@ -128,7 +189,7 @@ class LoginAndEncryptionTest extends FunctionalTestCase
         $keycloak->method('getAccessToken')->willReturn(new AccessToken(['access_token' => 'token', 'id_token' => 'id']));
         $keycloak->method('fetchUserFromToken')->willReturn(new KeycloakResourceOwner([
             'sub' => 'keycloak-id', 'email' => $email, 'resource_access' => [$clientId => ['roles' => $clientRoles]],
-        ] + $data));
+        ] + $data + ['email_verified' => true]));
         $registry = $this->createMock(ClientRegistry::class);
         $registry->method('getClient')->willReturn($keycloak);
         static::getContainer()->set(ClientRegistry::class, $registry);
