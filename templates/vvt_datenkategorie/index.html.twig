@@ -28,7 +28,7 @@
         </thead>
         <tbody>
         {% for d in vvtdatenkategories %}
-            <tr data-href='{{ path('app_vvtdatenkategorie_edit', {'id': d.id}) }}'>
+            <tr data-href='{{ path(d.team is null and not is_granted('ROLE_ADMIN') ? 'app_vvtdatenkategorie_show' : 'app_vvtdatenkategorie_edit', {'id': d.id}) }}'>
                 <td>{{ d.id }}</td>
                 <td>{{ d.name }}</td>
                 <td>{{ d.datenarten }}</td>

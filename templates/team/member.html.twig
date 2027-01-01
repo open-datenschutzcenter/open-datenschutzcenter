@@ -32,19 +32,9 @@
                             <p>{{ member.email }}</p>
                         </div>
                         <div>
-                            {% if team in member.adminRoles %}
-                                <a href="{{ path('team_mitglieder_admin', {'memberId':member.id, 'teamId':team.id}) }}" class="text-danger">
-                                    {% trans %}admin.remove{% endtrans %}
-                                </a>
-                            {% else %}
-                                <a href="{{ path('team_mitglieder_admin', {'memberId':member.id, 'teamId':team.id}) }}">
-                                    {% trans %}admin.create{% endtrans %}
-                                </a>
-                            {% endif %}
+                            {{ include('base/__actionButton.html.twig', {'action': path('team_mitglieder_admin', {'memberId': member.id, 'teamId': team.id}), 'label': (team in member.adminRoles ? 'admin.remove' : 'admin.create')|trans, 'class': team in member.adminRoles ? 'text-danger' : 'text-primary-600 hover:underline'}) }}
                             {% if not useKeycloakGroups and team.isMemberRemovable(member, app.user) %}
-                                <a href="{{ path('team_mitglieder_remove',{'memberId':member.id, 'teamId':team.id, 'type':'odc'}) }}" class="text-danger">
-                                    {% trans from 'general' %}remove{% endtrans %}
-                                </a>
+                                {{ include('base/__actionButton.html.twig', {'action': path('team_mitglieder_remove', {'memberId': member.id, 'teamId': team.id, 'type': 'odc'}), 'label': 'remove'|trans({}, 'general')}) }}
                             {% endif %}
                         </div>
                     </li>
@@ -86,20 +76,10 @@
                         {% endif %}
                     </td>
                     <td>
-                        {% if team in member.adminRoles %}
-                            <a href="{{ path('team_mitglieder_admin', {'memberId':member.id, 'teamId':team.id}) }}" class="text-danger">
-                                {% trans %}admin.remove{% endtrans %}
-                            </a>
-                        {% else %}
-                            <a href="{{ path('team_mitglieder_admin', {'memberId':member.id, 'teamId':team.id}) }}">
-                                {% trans %}admin.create{% endtrans %}
-                            </a>
-                        {% endif %}
+                        {{ include('base/__actionButton.html.twig', {'action': path('team_mitglieder_admin', {'memberId': member.id, 'teamId': team.id}), 'label': (team in member.adminRoles ? 'admin.remove' : 'admin.create')|trans, 'class': team in member.adminRoles ? 'text-danger' : 'text-primary-600 hover:underline'}) }}
                         {# Hide this button if keycloak groups are used #}
                         {% if not useKeycloakGroups and team.isMemberRemovable(member, app.user) %}
-                            <a href="{{ path('team_mitglieder_remove',{'memberId':member.id, 'teamId':team.id, 'type':'odc'}) }}" class="text-danger">
-                                {% trans from 'general' %}remove{% endtrans %}
-                            </a>
+                            {{ include('base/__actionButton.html.twig', {'action': path('team_mitglieder_remove', {'memberId': member.id, 'teamId': team.id, 'type': 'odc'}), 'label': 'remove'|trans({}, 'general')}) }}
                         {% endif %}
                     </td>
                 </tr>

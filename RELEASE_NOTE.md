@@ -1,29 +1,33 @@
-# Release 4.1.0
+# Release 4.2.0
 
-Sicherheitsupdate. Wir empfehlen allen Betreibern, es einzuspielen.
+Mehr Sicherheit und weniger Abstürze.
 
 ## Änderungen
-* Symfony 6.4, Twig 3, dompdf 3 und weitere Pakete aktualisiert
-* Eingegebene Texte werden vor der Anzeige und im PDF von aktiven und externen Inhalten bereinigt
-* Keine festen Schlüssel mehr in der mitgelieferten `.env`
-* Zugriffe werden durchgehend auf das eigene Team und die nötigen Rechte geprüft, auch im VVT-Assistenten, in der Akademie, in den Berichten und im Kundenportal
-* Bilder zu Software-Konfigurationen werden nur noch als Bild ausgeliefert
-* Namen und Betreff aus dem Kundenportal erscheinen in E-Mails immer als reiner Text
+* Kundenportal: Passwörter werden mit einem modernen Verfahren gespeichert. Bestehende Zugänge und Passwörter funktionieren weiter.
+* Löschen, Deaktivieren und Ändern von Rechten geht nur noch über einen geschützten Knopf, nicht mehr über einen Link.
+* Weitere automatische Tests: Login, Verschlüsselung, Kundenportal, Akademie und rund 100 Seiten
+* Kundenportal: Wer eine Anfrage stellt, bekommt den Zugang nur noch per E-Mail und bestätigt die Adresse dort mit einem Knopf. Zu viele Versuche in kurzer Zeit werden gebremst. Hinweise wie „Login war nicht erfolgreich“ sind jetzt auch sichtbar.
+* Verarbeitungen geben nur noch Team-Admins frei, wie alle anderen Inhalte.
+* Datenkategorien, die für alle Teams gelten, ändern nur noch Super-Admins.
+* Teams aus Keycloak-Gruppen oder der Gruppen-API: Verlässt jemand die Gruppe, endet beim nächsten Login auch die Rolle als Team-Admin.
+* Weitere Prüfungen von Eingaben und aktualisierte Pakete
 
 ## Bug fixes
-* Kundenportal: Bestätigungslink führt nicht mehr zu Fehler 500 (#321)
-* Import-Seite, Tätigkeitsbericht und PDF einer einzelnen Kundenanfrage funktionieren wieder
-* TOM-Bericht (PDF): Jede Maßnahme steht wieder unter ihrer eigenen Überschrift. Seit 2023 waren die meisten Texte verschoben und die Zugangskontrolle fehlte. Die gespeicherten Daten waren richtig, bitte prüfen Sie aber bereits weitergegebene Berichte (#315)
+* Das Fenster zum Löschen eines leeren Teams öffnet sich wieder
+* Lange Listen: Klicks funktionieren auch ab Tabellenseite 2 (#316)
+* Akademie-Bericht, offene Auditfragen, Tätigkeitsbericht, Zuweisen und Bearbeiten ohne passende Rechte führen nicht mehr zu Fehler 500
+* Akademie: Kurse lassen sich wieder für mehrere Personen auf einmal buchen
+* Akademie: Ein bestandener Kurs gilt als abgeschlossen. Erinnerungen hören auf, die Wiederholung wird geplant, und das Zertifikat zeigt den Tag des Abschlusses.
+* Akademie: Ein Fragebogen ohne Fragen führt nicht mehr zu Fehler 500, sondern zu einem Hinweis.
+* Adressen mit unbekannter Nummer und Konten ohne Team führen nicht mehr zu Fehler 500
 
 ## Vor dem Update
 Sichern Sie die Datenbank, den Ordner `data` und die Datei `secretStorage/.Halite.key`. Ohne diese Datei sind die verschlüsselten Daten nicht lesbar.
 
 ## Update Anleitung
-* **Neue Adresse des Docker-Images:** `ghcr.io/open-datenschutzcenter/application`. Ersetzen Sie damit `git.h2-invent.com/datenschutzcenter/application`. Unter der alten Adresse erscheinen keine neuen Versionen mehr.
-* Es gibt keine neuen Datenbank-Migrationen gegenüber 4.0.3.
-* `APP_SECRET`: Setzen Sie einen eigenen, zufälligen Wert, falls Sie bisher keinen gesetzt haben.
-* `CRON_TOKEN`: Nur nötig, wenn Sie den Cronjob über die Adresse `/cron/akademie_update` aufrufen. Ohne eigenen Wert ist diese Adresse jetzt gesperrt. Der Befehl `app:cron` funktioniert weiter.
-* `AUDIT_TEMPLATE_TEAM`: Die Schaltfläche "Default Fragen Clonen" ist jetzt ausgeschaltet. Möchten Sie sie weiter nutzen, tragen Sie die ID des Teams ein, dessen Auditfragen als Vorlage dienen sollen (bisher immer Team 1). Alle Teams können diese Fragen dann lesen.
-* `TRUSTED_PROXIES`: Voreingestellt sind jetzt private Netze statt aller Adressen. Hat Ihr Reverse Proxy eine öffentliche IP-Adresse, tragen Sie diese ein.
-* In Texten eingebundene Bilder von fremden Servern werden nicht mehr angezeigt. Die gespeicherten Texte bleiben unverändert.
-* Falls Sie Keycloak mit der früheren Realm-Vorlage aus diesem Repository eingerichtet haben: Erneuern Sie die Schlüssel des Realms und das Client-Secret, denn sie standen öffentlich in der Vorlage.
+* Nutzen Sie die Zuordnung von Teams über Keycloak-Gruppen? Dann prüfen Sie vor dem Update, ob alle Team-Admins auch in der Gruppe ihres Teams sind. Wer fehlt, verliert beim nächsten Login den Zugang zu diesem Team. Super-Admins sind davon ausgenommen.
+* Fehlt jemandem nach einer neuen Kundenanfrage die E-Mail, funktioniert der Zugang nicht. Prüfen Sie deshalb nach dem Update, ob der E-Mail-Versand klappt.
+* Es gibt zwei neue Datenbank-Migrationen: für die Passwörter des Kundenportals und für bereits bestandene Kurse der Akademie. Sie lassen sich nicht rückgängig machen. Für eine Rückkehr zur alten Version brauchen Sie die Sicherung der Datenbank.
+* Bereits bestandene Kurse werden abgeschlossen. Als Datum gilt der Tag, an dem der Kurs zuerst geöffnet wurde, denn der Tag des Bestehens wurde bisher nicht gespeichert. Ist eine Wiederholung schon fällig, bekommt die Person dazu eine E-Mail.
+* Bei sehr vielen Kundenanfragen kann die Migration einige Minuten dauern.
+* Überspringen Sie 4.1.0, beachten Sie bitte auch die [Hinweise zu 4.1.0](https://github.com/open-datenschutzcenter/open-datenschutzcenter/releases/tag/4.1.0).

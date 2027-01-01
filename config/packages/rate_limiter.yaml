@@ -1,0 +1,8 @@
+# Public client portal. Several people can share one address, for example in an office,
+# so the limits per address are higher than those per ticket and per e-mail address.
+framework:
+    rate_limiter:
+        client_login_address: { policy: sliding_window, limit: 30, interval: '15 minutes', lock_factory: null }
+        client_login_ticket: { policy: sliding_window, limit: 10, interval: '15 minutes', lock_factory: null }
+        client_request_address: { policy: sliding_window, limit: 20, interval: '1 hour', lock_factory: null }
+        client_request_email: { policy: sliding_window, limit: 5, interval: '1 hour', lock_factory: null }

@@ -181,11 +181,14 @@ class SecurityFixesTest extends FunctionalTestCase
     public function testPortalOnlyOpensRequestsOfItsOwnTeam(): void
     {
         $request = $this->foreign['request'];
-        $request->setToken('token-beta')->setEmailValid(false);
+        $request->setToken('token-beta');
         $this->em->flush();
         self::assertSame(200, $this->get('/client/beta/show?token=token-beta'), $this->lastError);
         self::assertSame(302, $this->get('/client/alpha/show?token=token-beta'));
         self::assertSame(302, $this->post('/client/alpha/comment?token=token-beta'));
+        $request = $this->reload($request);
+        $request->setEmailValid(false);
+        $this->em->flush();
         $this->get('/client/alpha/verify?token=' . $request->getUuid());
         self::assertFalse((bool)$this->reload($request)->getEmailValid());
     }

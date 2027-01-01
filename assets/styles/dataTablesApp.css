@@ -89,11 +89,13 @@ table.dataTable > tbody > tr > td:last-child {
     @apply relative whitespace-nowrap py-4 pl-3 pr-4 sm:pr-6;
 }
 
-table.dataTable > tbody > tr > td > a {
+table.dataTable > tbody > tr > td > a,
+table.dataTable > tbody > tr > td > .action-form > button {
     @apply font-medium bg-surface-100 hover:bg-surface-200 py-1 px-2 rounded-[6.25rem] text-primary-600;
 }
 
-table.dataTable > tbody > tr > td > a.text-danger {
+table.dataTable > tbody > tr > td > a.text-danger,
+table.dataTable > tbody > tr > td > .action-form > button.text-danger {
     @apply text-red-600;
 }
 

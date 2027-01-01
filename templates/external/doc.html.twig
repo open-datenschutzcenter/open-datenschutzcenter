@@ -7,7 +7,7 @@
 {% block body %}
     <div>
         <h2>{% trans %}externalResource{% endtrans %}</h2>
-        <iframe src="{{ team.externalLink }}" style="height: 70vh"></iframe>
+        <iframe src="{{ team.externalLink|web_link }}" style="height: 70vh"></iframe>
         <p>
             {% trans %}disclaimer.odc{% endtrans %}
         </p>

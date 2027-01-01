@@ -12,7 +12,7 @@
     {% endif %}
 
     {% if report.team in app.user.adminRoles %}
-        <a href="{{ path('report_delete', {'id':report.id}) }}" class="btn">{% trans %}work.delete{% endtrans %}</a>
+        {{ include('base/__actionButton.html.twig', {'action': path('report_delete', {'id': report.id}), 'label': 'work.delete'|trans, 'class': 'btn btn-danger'}) }}
     {% endif %}
 {% endblock %}
 

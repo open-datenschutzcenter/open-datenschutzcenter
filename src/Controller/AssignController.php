@@ -47,7 +47,7 @@ class AssignController extends BaseController
         if (!$success) {
             $this->addErrorMessage($this->translator->trans(id: 'assignError', domain: 'base'));
         }
-        return $this->redirect($request->headers->get('referer'));
+        return $this->redirectBack($request);
     }
 
     #[Route(path: '/daten', name: '_datenweitergabe')]
@@ -69,7 +69,7 @@ class AssignController extends BaseController
         if (!$success) {
             $this->addErrorMessage($this->translator->trans(id: 'assignError', domain: 'base'));
         }
-        return $this->redirect($request->headers->get('referer'));
+        return $this->redirectBack($request);
     }
 
     #[Route(path: '/dsfa', name: '_dsfa')]
@@ -83,12 +83,12 @@ class AssignController extends BaseController
     {
         $team = $currentTeamService->getCurrentTeam($this->getUser());
         $impactAssessment = $impactAssessmentRepository->find($request->get('id'));
-        if ($securityService->teamDataCheck($impactAssessment->getVvt(), $team)) {
+        if ($securityService->teamDataCheck($impactAssessment?->getVvt(), $team)) {
             $success = $assignService->assignDsfa($request, $impactAssessment);
             if (!$success) {
                 $this->addErrorMessage($this->translator->trans(id: 'assignError', domain: 'base'));
             }
-            return $this->redirect($request->headers->get('referer'));
+            return $this->redirectBack($request);
         }
         return $this->redirectToRoute('vvt');
     }
@@ -112,7 +112,7 @@ class AssignController extends BaseController
         if (!$success) {
             $this->addErrorMessage($this->translator->trans(id: 'assignError', domain: 'base'));
         }
-        return $this->redirect($request->headers->get('referer'));
+        return $this->redirectBack($request);
     }
 
     #[Route(path: '/policy', name: '_policy')]
@@ -134,7 +134,7 @@ class AssignController extends BaseController
         if (!$success) {
             $this->addErrorMessage($this->translator->trans(id: 'assignError', domain: 'base'));
         }
-        return $this->redirect($request->headers->get('referer'));
+        return $this->redirectBack($request);
     }
 
     #[Route(path: '/software', name: '_software')]
@@ -156,7 +156,7 @@ class AssignController extends BaseController
         if (!$success) {
             $this->addErrorMessage($this->translator->trans(id: 'assignError', domain: 'base'));
         }
-        return $this->redirect($request->headers->get('referer'));
+        return $this->redirectBack($request);
     }
 
     #[Route(path: '/task', name: '_task')]
@@ -178,7 +178,7 @@ class AssignController extends BaseController
         if (!$success) {
             $this->addErrorMessage($this->translator->trans(id: 'assignError', domain: 'base'));
         }
-        return $this->redirect($request->headers->get('referer'));
+        return $this->redirectBack($request);
     }
 
     #[Route(path: '/vorfall', name: '_vorfall')]
@@ -200,7 +200,7 @@ class AssignController extends BaseController
         if (!$success) {
             $this->addErrorMessage($this->translator->trans(id: 'assignError', domain: 'base'));
         }
-        return $this->redirect($request->headers->get('referer'));
+        return $this->redirectBack($request);
     }
 
     #[Route(path: '/vvt', name: '_vvt')]
@@ -222,7 +222,7 @@ class AssignController extends BaseController
         if (!$success) {
             $this->addErrorMessage($this->translator->trans(id: 'assignError', domain: 'base'));
         }
-        return $this->redirect($request->headers->get('referer'));
+        return $this->redirectBack($request);
     }
 
     #[Route(path: '', name: '')]
@@ -239,6 +239,10 @@ class AssignController extends BaseController
     {
         $user = $this->getUser();
         $currentTeam = $currentTeamService->getCurrentTeam($user);
+        if ($currentTeam === null) {
+            return $this->redirectToRoute('dashboard');
+        }
+
         $assignedDataTransfers = $transferRepository->findActiveByTeamAndUser($currentTeam, $user);
         $assignedProcesses = $processRepository->findActiveByTeamAndUser($currentTeam, $user);
         $assignedAudits = $auditRepository->findActiveByTeamAndUser($currentTeam, $user);
@@ -260,6 +264,11 @@ class AssignController extends BaseController
             'tasks' => $assignedTasks,
             'tabs' => $this->getTabs(),
         ]);
+    }
+
+    private function redirectBack(Request $request): Response
+    {
+        return $this->redirect($request->headers->get('referer') ?: $this->generateUrl('assign'));
     }
 
     private function getTabs(): array

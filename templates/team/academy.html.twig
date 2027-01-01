@@ -44,9 +44,7 @@
                                             {{ d.email }}
                                         </td>
                                         <td>
-                                            <a href="{{ path('team_mitglieder_remove',{'memberId':d.id, 'teamId':team.id, 'type':'academy'}) }}" class="text-danger">
-                                                {% trans from 'general' %}remove{% endtrans %}
-                                            </a>
+                                            {{ include('base/__actionButton.html.twig', {'action': path('team_mitglieder_remove', {'memberId': d.id, 'teamId': team.id, 'type': 'academy'}), 'label': 'remove'|trans({}, 'general')}) }}
                                         </td>
                                     </tr>
                                 {% endfor %}

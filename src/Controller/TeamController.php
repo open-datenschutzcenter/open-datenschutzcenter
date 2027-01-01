@@ -92,7 +92,7 @@ class TeamController extends BaseController
         ]);
     }
 
-    #[Route(path: '/team_abteilungen/deaktivieren', name: 'team_abteilungen_deativate')]
+    #[Route(path: '/team_abteilungen/deaktivieren', name: 'team_abteilungen_deativate', methods: ['POST'])]
     public function abteilungenRemove(
         Request                     $request,
         SecurityService             $securityService,
@@ -101,6 +101,8 @@ class TeamController extends BaseController
         AuditTomAbteilungRepository $departmentRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
 
@@ -274,7 +276,7 @@ class TeamController extends BaseController
         return $this->redirectToRoute('team_custom');
     }
 
-    #[Route(path: '/team_custom/deaktivieren', name: 'team_custom_deativate')]
+    #[Route(path: '/team_custom/deaktivieren', name: 'team_custom_deativate', methods: ['POST'])]
     public function customDeactivate(
         Request                $request,
         SecurityService        $securityService,
@@ -283,6 +285,8 @@ class TeamController extends BaseController
         CurrentTeamService     $currentTeamService,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
 

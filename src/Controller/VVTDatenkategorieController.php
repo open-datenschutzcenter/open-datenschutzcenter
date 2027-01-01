@@ -157,8 +157,9 @@ class VVTDatenkategorieController extends BaseController
 
     private function mayEdit(SecurityService $securityService, VVTDatenkategorie $category, ?Team $team): bool
     {
+        // Categories without a team are defaults that all teams share.
         return $category->getTeam() === null
-            ? $securityService->teamCheck($team)
+            ? $securityService->teamCheck($team) && $securityService->superAdminCheck($this->getUser())
             : $securityService->teamDataCheck($category, $team);
     }
 }

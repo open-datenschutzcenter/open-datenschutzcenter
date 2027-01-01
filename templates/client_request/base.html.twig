@@ -16,6 +16,11 @@
             <div id="back">
                 {% block back %}{% endblock %}
             </div>
+            {% for messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="card-outlined mb-5" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
             {% block content %}{% endblock %}
         </div>
         <div class="text-center justify-center p-10 mt-10 text-muted text-sm leading-6">

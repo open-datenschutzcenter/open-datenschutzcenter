@@ -1,0 +1,16 @@
+{% extends 'client_request/base.html.twig' %}
+{% trans_default_domain 'client_request' %}
+
+{% block title %}{% trans %}confirmation.title{% endtrans %}{% endblock %}
+
+{% block content %}
+    <h1>{% trans %}confirmation.title{% endtrans %}</h1>
+    <div class="card-filled mb-5">
+        <h4>{{ data.title }}</h4>
+        <p>{{ data.name }}, {{ data.createdAt|date('d.m.Y H:i') }}</p>
+    </div>
+    <p class="mb-5">{% trans %}confirmation.text{% endtrans %}</p>
+    {{ include('base/__actionButton.html.twig', {
+        action: path('client_valid', {slug: team.slug, token: data.uuid}), label: 'confirmation.button'|trans, class: 'btn btn-create'
+    }) }}
+{% endblock %}

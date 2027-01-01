@@ -104,10 +104,11 @@ class VvtController extends BaseController
         VVTRepository      $vvtRepository,
     ): Response
     {
-        $team = $currentTeamService->getCurrentTeam($this->getUser());
+        $user = $this->getUser();
+        $team = $currentTeamService->getCurrentTeam($user);
         $vvt = $vvtRepository->find($request->get('id'));
 
-        if ($securityService->teamDataCheck($vvt, $team) === false) {
+        if (!$securityService->teamDataCheck($vvt, $team) || !$securityService->adminCheck($user, $team)) {
             return $this->redirectToRoute('vvt');
         }
         $approve = $approveService->approve($vvt, $this->getUser());
@@ -196,7 +197,7 @@ class VvtController extends BaseController
         ]);
     }
 
-    #[Route(path: '/vvt/disable', name: 'vvt_disable')]
+    #[Route(path: '/vvt/disable', name: 'vvt_disable', methods: ['POST'])]
     public function disableVvt(
         Request            $request,
         SecurityService    $securityService,
@@ -205,6 +206,8 @@ class VvtController extends BaseController
         VVTRepository      $vvtRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
         $vvt = $vvtRepository->find($request->get('id'));

@@ -178,7 +178,7 @@ class SoftwareController extends BaseController
         return $this->redirectToRoute('policies');
     }
 
-    #[Route(path: '/software/config/delete', name: 'software_config_delete')]
+    #[Route(path: '/software/config/delete', name: 'software_config_delete', methods: ['POST'])]
     public function deleteConfig(
         Request                  $request,
         SecurityService          $securityService,
@@ -186,6 +186,8 @@ class SoftwareController extends BaseController
         SoftwareConfigRepository $softwareConfigRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         // Request: config: ConfigID
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);

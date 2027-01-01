@@ -1,0 +1,6 @@
+{# Button for actions that change data. Links must not do that, because any other website can open a link.
+   Parameters: action (URL), label, class (optional). BaseController::denyUnlessActionTokenValid() checks the token. #}
+<form method="post" action="{{ action }}" class="action-form">
+    <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+    <button type="submit" class="{{ class|default('text-danger') }}">{{ label }}</button>
+</form>

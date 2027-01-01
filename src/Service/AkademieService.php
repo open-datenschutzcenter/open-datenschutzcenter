@@ -13,6 +13,10 @@ use App\Entity\AkademieBuchungen;
 use App\Entity\AkademieKurse;
 use App\Entity\Participation;
 use App\Entity\Team;
+use App\Entity\User;
+use DateTime;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Twig\Environment;
 
@@ -37,23 +41,8 @@ class AkademieService
 
     public function addUser(AkademieKurse $kurs, $daten): void
     {
-        $participation = (new Participation())
-            ->setState(ParticipationStateTypes::$ASSIGNED)
-            ->setQuestionnaire($kurs->getQuestionnaire());
-
-        $buchung = new AkademieBuchungen();
-        $buchung->setKurs($kurs);
-        $buchung->setAbgeschlossen(false);
-        $buchung->setVorlage($daten['wiedervorlage']);
-        $buchung->setZugewiesen($daten['zugewiesen']);
-        $buchung->setInvitation(false);
-        $buchung->addParticipation($participation);
-
-        $this->em->persist($participation);
-
         foreach ($daten['user'] as $user) {
-            $buchung->setUser($user);
-            $this->em->persist($buchung);
+            $buchung = $this->book($kurs, $user, $daten['zugewiesen'], $daten['wiedervorlage']);
             $this->em->flush();
             if ($daten['invite'] === true) {
                 $team = $this->currentTeamService->getCurrentTeam($user);
@@ -65,6 +54,52 @@ class AkademieService
         }
         $this->em->flush();
 
+    }
+
+    /** The course is done: no more reminders, and the repetition is planned if there is one. */
+    public function finish(AkademieBuchungen $buchung): void
+    {
+        if ($buchung->getAbgeschlossen()) {
+            return;
+        }
+
+        $today = new DateTimeImmutable();
+        $buchung->setAbgeschlossen(true);
+        $buchung->setEnde(DateTime::createFromImmutable($today));
+        $buchung->setFinishedID(null);
+        $buchung->setBuchungsID(uniqid());
+
+        // Nobody can repeat a course that the own team does not offer anymore.
+        $kurs = $buchung->getKurs();
+        $user = $buchung->getUser();
+        if ($buchung->getVorlage() && $kurs->getActiv() && $kurs->getTeam()->contains($user->getAkademieUser())) {
+            $this->book($kurs, $user, DateTime::createFromImmutable($today->modify($buchung->getVorlage())), $buchung->getVorlage());
+        }
+
+        $this->em->flush();
+    }
+
+    private function book(AkademieKurse $kurs, User $user, DateTimeInterface $date, ?string $repeat): AkademieBuchungen
+    {
+        $buchung = (new AkademieBuchungen())
+            ->setKurs($kurs)
+            ->setUser($user)
+            ->setAbgeschlossen(false)
+            ->setVorlage($repeat)
+            ->setZugewiesen($date)
+            ->setInvitation(false);
+
+        // Courses from older versions have no questionnaire.
+        if ($kurs->getQuestionnaire()) {
+            $participation = (new Participation())
+                ->setState(ParticipationStateTypes::$ASSIGNED)
+                ->setQuestionnaire($kurs->getQuestionnaire());
+            $buchung->addParticipation($participation);
+            $this->em->persist($participation);
+        }
+        $this->em->persist($buchung);
+
+        return $buchung;
     }
 
     public function removeKurs(Team $team, AkademieKurse $kurs): bool

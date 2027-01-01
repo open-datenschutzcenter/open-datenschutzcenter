@@ -17,3 +17,6 @@
 #cards-reports a:before {
     content: "» ";
 }
+.action-form {
+    @apply inline-block w-auto;
+}

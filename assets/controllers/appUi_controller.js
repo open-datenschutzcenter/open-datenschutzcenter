@@ -20,14 +20,11 @@ export default class extends Controller {
 
     initClickListeners() {
         const selectorConfirm = '.text-danger, .btn-danger, .btw-warning, [data-click-confirm]';
-        Array.prototype.forEach.call(document.querySelectorAll(selectorConfirm), function (element) {
-            element.addEventListener('click', function(event) {
-                if (confirm(window.translations.confirmAction)) {
-                    return true;
-                }
+        // On the document, so that it also works for table rows that are only shown on a later page.
+        document.addEventListener('click', function(event) {
+            if (event.target.closest(selectorConfirm) && !confirm(window.translations.confirmAction)) {
                 event.preventDefault();
-                return false;
-            });
+            }
         });
     }
 

@@ -32,7 +32,7 @@
                     {% endif %}
                 </td>
                 <td>{{ b.zugewiesen|date('d.m.Y') }}</td>
-                <td>{{ b.start|date('d.m.Y') }}</td>
+                <td>{% if b.start %}{{ b.start|date('d.m.Y') }}{% else %}-{% endif %}</td>
                 {% if b.participations|length %}
                     <td>
                         {% if b.participations[0].state == 'finished' %}
@@ -76,9 +76,13 @@
                         {% endif %}
                     </td>
                 {% else %}
+                    <td>{% if b.abgeschlossen %}{% trans from 'general' %}finished{% endtrans %}{% else %}-{% endif %}</td>
                     <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
+                    <td>
+                        {% if not b.abgeschlossen and b.zugewiesen < today and b.user.akademieUser in b.kurs.team %}
+                            <a href="{{ path('akademie_kurs', {'kurs': b.id}) }}">{% trans from 'general' %}start{% endtrans %}</a>
+                        {% else %}-{% endif %}
+                    </td>
                 {% endif %}
             </tr>
         {% endfor %}

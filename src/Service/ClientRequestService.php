@@ -95,7 +95,7 @@ class ClientRequestService
             $clientComment->setCreatedAt(new DateTime());
 
             if ($type) {
-                if ($clientRequest->getPgp()) {
+                if ($clientRequest->getPgp() && PgpKeyChecker::isUsable($clientRequest->getPgp())) {
                     $content = $this->twig->render(
                         'email/client/notificationCommentEncrypt.html.twig',
                         [
@@ -148,11 +148,12 @@ class ClientRequestService
     {
         try {
             $clientRequest = new ClientRequest();
-            $clientRequest->setUuid(uniqid('', true));
+            // Confirms the e-mail address and is the ticket id, so it must not be predictable.
+            $clientRequest->setUuid(bin2hex(random_bytes(12)));
             $clientRequest->setOpen(true);
             $clientRequest->setCreatedAt(new DateTime());
             $clientRequest->setEmailValid(false);
-            $clientRequest->setToken(uniqid(bin2hex(random_bytes(150)), true));
+            $clientRequest->setToken($this->newToken());
             $clientRequest->setTeam($team);
             $clientRequest->setActiv(true);
             $clientRequest->setValidUser(false);
@@ -163,6 +164,12 @@ class ClientRequestService
         (Exception $exception) {
             return false;
         }
+    }
+
+    /** Whoever knows the token can read the request. */
+    public function newToken(): string
+    {
+        return bin2hex(random_bytes(150));
     }
 
     public function userValid(ClientRequest $clientRequest, $user)

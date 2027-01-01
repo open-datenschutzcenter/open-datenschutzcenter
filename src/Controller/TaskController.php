@@ -68,7 +68,7 @@ class TaskController extends BaseController
         ]);
     }
 
-    #[Route(path: '/task/disable', name: 'task_disable')]
+    #[Route(path: '/task/disable', name: 'task_disable', methods: ['POST'])]
     public function disable(
         Request            $request,
         SecurityService    $securityService,
@@ -76,6 +76,8 @@ class TaskController extends BaseController
         TaskRepository     $taskRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
         $task = $taskRepository->find($request->get('id'));

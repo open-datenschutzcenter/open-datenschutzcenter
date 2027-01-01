@@ -158,7 +158,7 @@ class KursController extends BaseController
         ]);
     }
 
-    #[Route(path: '/kurs/deaktivieren', name: 'kurs_deaktivieren')]
+    #[Route(path: '/kurs/deaktivieren', name: 'kurs_deaktivieren', methods: ['POST'])]
     public function kursDeaktivieren(
         Request                 $request,
         SecurityService         $securityService,
@@ -167,6 +167,8 @@ class KursController extends BaseController
         AkademieKurseRepository $academyLessonRepository,
     ): Response
     {
+        $this->denyUnlessActionTokenValid($request);
+
         $user = $this->getUser();
         $team = $currentTeamService->getCurrentTeam($user);
         $kurs = $academyLessonRepository->find($request->get('id'));
