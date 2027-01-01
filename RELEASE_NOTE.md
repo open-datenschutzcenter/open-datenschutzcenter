@@ -6,7 +6,6 @@ Mehr Sicherheit und weniger Abstürze.
 * Kundenportal: Passwörter werden mit einem modernen Verfahren gespeichert. Bestehende Zugänge und Passwörter funktionieren weiter.
 * Löschen, Deaktivieren und Ändern von Rechten geht nur noch über einen geschützten Knopf, nicht mehr über einen Link.
 * Weitere automatische Tests: Login, Verschlüsselung, Kundenportal, Akademie und rund 100 Seiten
-
 * Kundenportal: Wer eine Anfrage stellt, bekommt den Zugang nur noch per E-Mail und bestätigt die Adresse dort mit einem Knopf. Zu viele Versuche in kurzer Zeit werden gebremst. Hinweise wie „Login war nicht erfolgreich“ sind jetzt auch sichtbar.
 * Verarbeitungen geben nur noch Team-Admins frei, wie alle anderen Inhalte.
 * Datenkategorien, die für alle Teams gelten, ändern nur noch Super-Admins.
