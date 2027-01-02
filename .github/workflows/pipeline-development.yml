@@ -53,3 +53,4 @@ jobs:
       dockerfile_path: './Dockerfile'
       directory: '.'
       tags: 'ghcr.io/open-datenschutzcenter/application:${{ needs.version.outputs.version }},ghcr.io/open-datenschutzcenter/application:development'
+      updater_tags: 'ghcr.io/open-datenschutzcenter/application:${{ needs.version.outputs.version }}-updater'

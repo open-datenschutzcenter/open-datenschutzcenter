@@ -28,8 +28,14 @@ software: Software
 av: AV
 tom: TOM
 guideline: Richtlinie
-noTeamHelp: Für Ihren Benutzer ist kein Team vorhanden.<br>Fragen Sie Ihrem Administrator oder beim Support der H2 invent nach.
-supportRequest: Support anfragen
-logout: Logout
-noTeam: Kein Team vorhanden
+noTeamHelp: Ihr Konto ist angelegt und die Anmeldung hat geklappt. Ein Administrator muss Sie jetzt noch einem Team zuordnen. Laden Sie diese Seite danach neu.
+supportRequest: Administrator anschreiben
+logout: Abmelden
+noTeam: Noch keinem Team zugeordnet
 createTeamHelp: Erstellen Sie Ihr erstes Team.
+signedInAs: Angemeldet als
+notSignedIn: Sie sind nicht angemeldet
+notSignedInHelp: Bitte melden Sie sich an. Klappt die Anmeldung wiederholt nicht, wenden Sie sich an Ihren Administrator.
+signIn: Anmelden
+notLinked: Ihr Konto muss noch geprüft werden
+notLinkedHelp: Ihre Anmeldung konnte noch keinem Konto zugeordnet werden. Bitte wenden Sie sich an Ihren Administrator. Die nötigen Schritte stehen für Administratoren in der README unter „Keycloak einrichten“. Melden Sie sich danach hier ab und wieder an.

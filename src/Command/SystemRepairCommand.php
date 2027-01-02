@@ -17,7 +17,7 @@ class SystemRepairCommand extends Command
     public function __construct(
         private EntityManagerInterface $em,
         private TeamRepository $teamRepository,
-        string $name = null)
+        ?string $name = null)
     {
         parent::__construct($name);
     }

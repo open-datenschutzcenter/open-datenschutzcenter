@@ -94,7 +94,8 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
     ): ?Response
     {
         $this->logger->error($exception->getMessage());
-        return new RedirectResponse($this->router->generate('no_team'));
+        $reason = $exception instanceof AccountNotLinkedException ? ['notLinked' => 1] : [];
+        return new RedirectResponse($this->router->generate('no_team', $reason));
     }
 
     /*
@@ -103,7 +104,7 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
      */
     public function start(
         Request $request,
-        AuthenticationException $authException = null,
+        ?AuthenticationException $authException = null,
     ): RedirectResponse
     {
         $targetUrl = $this->router->generate('login_keycloak');
@@ -170,9 +171,12 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
         // 1) the user has logged in with keycloak before
         $user = $this->em->getRepository(User::class)->findOneBy(array('keycloakId' => $id));
 
-        // 2) it is an old user who has never logged in from keycloak
+        // 2) it is an invited or old user who has never logged in from keycloak
         if (!$user) {
             $user = $this->em->getRepository(User::class)->findOneBy(array('email' => $email));
+            if ($user) {
+                $this->checkMayBeLinked($user, $keycloakUser);
+            }
         }
 
         // 3) the user has never logged in with this email address or keycloak
@@ -182,6 +186,16 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
         }
 
         return $user;
+    }
+
+    private function checkMayBeLinked(User $user, ResourceOwnerInterface $keycloakUser): void
+    {
+        if ($user->getKeycloakId()) {
+            throw new AccountNotLinkedException(sprintf('Account %d is linked to another Keycloak account.', $user->getId()));
+        }
+        if (($keycloakUser->toArray()['email_verified'] ?? false) !== true) {
+            throw new AccountNotLinkedException(sprintf('Account %d is not linked yet, the e-mail address is not confirmed in Keycloak.', $user->getId()));
+        }
     }
 
     private function persistUser(User $user, ResourceOwnerInterface $keycloakUser): User
@@ -321,7 +335,7 @@ class KeycloakAuthenticator extends OAuth2Authenticator implements Authenticatio
         return $this->getTeam($group, $parent);
     }
 
-    private function getTeam(array $group, Team $parent = null): Team {
+    private function getTeam(array $group, ?Team $parent = null): Team {
         $team = $this->teamRepository->findOneBy([
             'immutable' => 1,
             'name' => $group['displayName'],

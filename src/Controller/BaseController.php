@@ -51,7 +51,7 @@ class BaseController extends AbstractController
         return parent::renderView($view, \array_merge($parameters, $this->getDefaultParams()));
     }
 
-    protected function render(string $view, array $parameters = [], Response $response = null): Response
+    protected function render(string $view, array $parameters = [], ?Response $response = null): Response
     {
         return parent::render($view, \array_merge($parameters, $this->getDefaultParams()), $response);
     }

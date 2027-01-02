@@ -3,7 +3,7 @@
 name: odc-test
 services:
   db:
-    image: mariadb:10.11
+    image: mariadb:12.3
     environment:
       MARIADB_ROOT_PASSWORD: test
       MARIADB_DATABASE: odc
@@ -13,7 +13,7 @@ services:
       retries: 30
 
   keycloak:
-    image: keycloak/keycloak:26.0
+    image: keycloak/keycloak:26.8.4
     command: start-dev --import-realm --http-port=8081
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
@@ -39,7 +39,7 @@ services:
       APP_ENV: prod
       APP_SCHEME: http
       APP_SECRET: nur-fuer-die-testumgebung
-      DATABASE_URL: mysql://root:test@db:3306/odc?serverVersion=mariadb-10.11.0
+      DATABASE_URL: mysql://root:test@db:3306/odc?serverVersion=mariadb-12.3.0
       MAILER_DSN: "null://null"
       OAUTH_KEYCLOAK_CLIENT_ID: odc
       OAUTH_KEYCLOAK_CLIENT_SECRET: test

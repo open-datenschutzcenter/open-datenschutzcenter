@@ -26,6 +26,10 @@ on:
         description: 'the tags of the Dockerfile image'
         required: true
         type: string
+      updater_tags:
+        description: 'the tags of the update helper'
+        required: true
+        type: string
 
 jobs:
   push_to_registry:
@@ -53,3 +57,11 @@ jobs:
           push: true
           build-args: VERSION=${{ inputs.version }}
           tags: ${{ inputs.tags }}
+
+      - name: Build and push update helper
+        uses: docker/build-push-action@v6
+        with:
+          context: docker/updater
+          push: true
+          build-args: VERSION=${{ inputs.version }}
+          tags: ${{ inputs.updater_tags }}

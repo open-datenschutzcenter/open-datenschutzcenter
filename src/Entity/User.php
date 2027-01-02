@@ -210,7 +210,7 @@ class User implements UserInterface
         return $this;
     }
 
-    public function hasTeam(Team $team = null): bool
+    public function hasTeam(?Team $team = null): bool
     {
         if ($team) {
             return $this->getTeams()->contains($team);
@@ -347,7 +347,7 @@ class User implements UserInterface
         return $this->adminRoles;
     }
 
-    public function hasAdminRole(Team $team = null): bool
+    public function hasAdminRole(?Team $team = null): bool
     {
         if ($team && $this->adminRoles) {
             return $this->adminRoles->contains($team);

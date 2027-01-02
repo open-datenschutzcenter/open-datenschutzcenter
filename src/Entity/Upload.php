@@ -47,7 +47,7 @@ class Upload
     }
 
 
-    public function setFileFile(File $fileFile = null)
+    public function setFileFile(?File $fileFile = null)
     {
         $this->fileFile = $fileFile;
 

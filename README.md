@@ -90,9 +90,66 @@ Um Ihnen den Einstieg zu erleichtern, stellen wir ein Docker-Image sowie eine Do
 
 Für detaillierte Anleitungen besuchen Sie bitte unser [Wiki](https://github.com/H2-invent/open-datenschutzcenter/wiki/Get-Started).
 
+**Hinweis für neue Installationen:** Die Vorlage im Wiki stammt noch von H2 Invent und startet ein älteres Keycloak. Nutzen Sie sie bitte nur im internen Netz.
+
 Das bereitgestellte Docker-Compose-File installiert das ODC im Produktionsmodus und über HTTP. Bitte beachten Sie: Es werden keine TLS-Zertifikate eingerichtet. Diese Installation sollte daher ausschließlich intern oder hinter einem Reverse Proxy mit TLS-Terminierung betrieben werden.
 
 Zusätzlich zum ODC-Container werden ein Traefik Load Balancer, eine MySQL-Datenbank und ein Keycloak-Server eingerichtet. Alle Anwendungen können auch ohne das Docker Compose-File in Umgebungen wie Swarm oder Helm betrieben werden.
+
+# Aktualisieren
+Ein Befehl erledigt alles. Sie müssen keinen Ordner und keine Datei suchen:
+
+```sh
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/open-datenschutzcenter/application:updater
+```
+
+**So geben Sie ihn ein:**
+1. Öffnen Sie auf Ihrem Computer das Programm für Befehle. Windows: Startmenü öffnen, „PowerShell“ eintippen, Enter drücken. Mac: „Terminal“ öffnen.
+2. Verbinden Sie sich mit dem Server: `ssh BENUTZER@ADRESSE` eingeben, zum Beispiel `ssh root@192.168.1.10`, und Enter drücken. Beim ersten Mal mit `yes` bestätigen. Beim Passwort erscheinen keine Zeichen, das ist normal. Viele Anbieter haben dafür auch eine Konsole im Browser.
+3. Kopieren Sie den Befehl, fügen Sie ihn ein (meist mit der rechten Maustaste) und drücken Sie Enter. Warten Sie, bis `FERTIG` erscheint.
+4. Steht dort „permission denied“, setzen Sie `sudo` und ein Leerzeichen vor den Befehl.
+
+Betreut jemand anderes den Server, schicken Sie dieser Person einfach den Befehl.
+
+**Das passiert dabei:**
+1. Der Helfer findet Ihr Datenschutzcenter und prüft, ob das Update möglich ist. Passt etwas nicht, nennt er den Grund und ändert nichts.
+2. Er sichert Datenbank, Dateien und Schlüssel im Ordner `odc-sicherungen` neben Ihrer `docker-compose.yml`. Die letzten drei Sicherungen bleiben dort.
+3. Er trägt die neue Version in die `docker-compose.yml` ein, startet neu und prüft das Ergebnis.
+4. Startet die neue Version nicht richtig, stellt er die bisherige samt Datenbank wieder her.
+
+Das klappt auch mit älteren Versionen und mit der früheren Image-Adresse von H2 Invent. Keycloak und die Datenbank-Software bleiben, wie sie sind.
+
+**Voraussetzungen:** Linux mit Docker Compose, eine Datenbank im selben Docker, das offizielle Image und mindestens 1,5 GB freier Speicher.
+
+Der Helfer läuft danach als eigener Container weiter und hat Zugriff auf Docker. Er hat kein Netzwerk und ist von außen nicht erreichbar.
+
+# Keycloak einrichten
+## Konten verknüpfen
+Wer zu einem Team eingeladen wurde, wird bei der ersten Anmeldung über die E-Mail-Adresse mit diesem Konto verknüpft. Dafür muss die Adresse in Keycloak bestätigt sein. Zeigt das ODC „Ihr Konto muss noch geprüft werden“, steht der Grund im Log des ODC.
+
+**E-Mail-Adresse ohne Mailserver bestätigen:** Prüfen Sie zuerst, ob das Keycloak-Konto wirklich dieser Person gehört. Öffnen Sie dann in der Keycloak-Verwaltung Ihren Realm, „Users“ und die Person. Schalten Sie „Email verified“ ein und speichern Sie.
+
+**Nach einem neu aufgesetzten Keycloak** sind die Konten noch mit dem alten verknüpft. Lösen Sie die Verknüpfung im Ordner des ODC, im Docker-Container unter `/var/www/html`:
+
+```sh
+php bin/console app:user:unlink person@example.org   # ein Konto
+php bin/console app:user:unlink --all                # alle Konten
+```
+
+Teams und Rollen bleiben erhalten. Bei der nächsten Anmeldung mit bestätigter E-Mail-Adresse wird das Konto neu verknüpft.
+
+## Keycloak und Datenbank: Was muss ich tun?
+Fast nichts. Version 4.2.1 läuft mit Ihrem bisherigen Keycloak und Ihrer bisherigen MariaDB weiter. Geprüft ist das mit Keycloak 20.0, 22.0 und 26.8 sowie MariaDB 10.6 und 12.3. Für Version 4.3.0 ist geplant, dass ein Knopf im Programm auch diese beiden aktualisiert, wenn sie auf demselben Server nur für das Datenschutzcenter laufen.
+
+**Bitte schalten Sie bis dahin „Passwort vergessen“ aus:**
+1. Öffnen Sie die Keycloak-Verwaltung und wählen Sie links oben den Bereich (Realm) für das Datenschutzcenter.
+2. Klicken Sie auf „Realm settings“ und dann auf „Login“.
+3. Schalten Sie „Forgot password“ aus.
+
+**Hat jemand sein Passwort vergessen?** Setzen Sie als Administrator ein neues:
+1. Klicken Sie in der Keycloak-Verwaltung auf „Users“ und auf die Person.
+2. Klicken Sie auf „Credentials“ und dann auf „Reset password“.
+3. Geben Sie zweimal ein vorläufiges Passwort ein und lassen Sie „Temporary“ eingeschaltet. Bei der nächsten Anmeldung wählt die Person ein eigenes.
 
 # Kooperation
 In Kooperation mit der [Professur "Datenschutz und Compliance"](https://www.unibw.de/datcom) des Forschungsinstituts Cyber Defence (CODE) der [Universität der Bundeswehr München](https://www.unibw.de/home) wurden:

@@ -37,6 +37,7 @@ security:
         - { path: /backend/, role: ROLE_ADMIN }
         - { path: /login$, role: PUBLIC_ACCESS  }
         - { path: /no_team$, role: PUBLIC_ACCESS }
+        - { path: /logout_keycloak$, role: PUBLIC_ACCESS }
         - { path: /resetting, role: PUBLIC_ACCESS }
         - { path: /cron/, role: PUBLIC_ACCESS }
         - { path: /client/, role: PUBLIC_ACCESS }

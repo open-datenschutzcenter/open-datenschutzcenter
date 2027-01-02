@@ -1,33 +1,32 @@
-# Release 4.2.0
+# Release 4.2.1
 
-Mehr Sicherheit und weniger Abstürze.
+Sicherheitsupdate. Bitte spielen Sie es zeitnah ein, besonders wenn Ihr Datenschutzcenter aus dem Internet erreichbar ist.
 
 ## Änderungen
-* Kundenportal: Passwörter werden mit einem modernen Verfahren gespeichert. Bestehende Zugänge und Passwörter funktionieren weiter.
-* Löschen, Deaktivieren und Ändern von Rechten geht nur noch über einen geschützten Knopf, nicht mehr über einen Link.
-* Weitere automatische Tests: Login, Verschlüsselung, Kundenportal, Akademie und rund 100 Seiten
-* Kundenportal: Wer eine Anfrage stellt, bekommt den Zugang nur noch per E-Mail und bestätigt die Adresse dort mit einem Knopf. Zu viele Versuche in kurzer Zeit werden gebremst. Hinweise wie „Login war nicht erfolgreich“ sind jetzt auch sichtbar.
-* Verarbeitungen geben nur noch Team-Admins frei, wie alle anderen Inhalte.
-* Datenkategorien, die für alle Teams gelten, ändern nur noch Super-Admins.
-* Teams aus Keycloak-Gruppen oder der Gruppen-API: Verlässt jemand die Gruppe, endet beim nächsten Login auch die Rolle als Team-Admin.
-* Weitere Prüfungen von Eingaben und aktualisierte Pakete
+* Das Docker-Image hat eine neue technische Grundlage: PHP 8.4 und ein aktueller Webserver. Dafür gibt es wieder regelmäßig Sicherheitsupdates.
+* Eingeladene Personen brauchen für ihre erste Anmeldung eine bestätigte E-Mail-Adresse in Keycloak. Wer sich schon einmal angemeldet hat, merkt davon nichts.
+* Der Texteditor Trix ist auf dem neuesten Stand (2.1.21).
+* Neu: Ein einziger Befehl sichert und aktualisiert das Datenschutzcenter.
 
-## Bug fixes
-* Das Fenster zum Löschen eines leeren Teams öffnet sich wieder
-* Lange Listen: Klicks funktionieren auch ab Tabellenseite 2 (#316)
-* Akademie-Bericht, offene Auditfragen, Tätigkeitsbericht, Zuweisen und Bearbeiten ohne passende Rechte führen nicht mehr zu Fehler 500
-* Akademie: Kurse lassen sich wieder für mehrere Personen auf einmal buchen
-* Akademie: Ein bestandener Kurs gilt als abgeschlossen. Erinnerungen hören auf, die Wiederholung wird geplant, und das Zertifikat zeigt den Tag des Abschlusses.
-* Akademie: Ein Fragebogen ohne Fragen führt nicht mehr zu Fehler 500, sondern zu einem Hinweis.
-* Adressen mit unbekannter Nummer und Konten ohne Team führen nicht mehr zu Fehler 500
+## So aktualisieren Sie
+Geben Sie auf Ihrem Server diesen Befehl ein und warten Sie, bis `FERTIG` erscheint:
 
-## Vor dem Update
-Sichern Sie die Datenbank, den Ordner `data` und die Datei `secretStorage/.Halite.key`. Ohne diese Datei sind die verschlüsselten Daten nicht lesbar.
+```sh
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/open-datenschutzcenter/application:updater
+```
 
-## Update Anleitung
-* Nutzen Sie die Zuordnung von Teams über Keycloak-Gruppen? Dann prüfen Sie vor dem Update, ob alle Team-Admins auch in der Gruppe ihres Teams sind. Wer fehlt, verliert beim nächsten Login den Zugang zu diesem Team. Super-Admins sind davon ausgenommen.
-* Fehlt jemandem nach einer neuen Kundenanfrage die E-Mail, funktioniert der Zugang nicht. Prüfen Sie deshalb nach dem Update, ob der E-Mail-Versand klappt.
-* Es gibt zwei neue Datenbank-Migrationen: für die Passwörter des Kundenportals und für bereits bestandene Kurse der Akademie. Sie lassen sich nicht rückgängig machen. Für eine Rückkehr zur alten Version brauchen Sie die Sicherung der Datenbank.
-* Bereits bestandene Kurse werden abgeschlossen. Als Datum gilt der Tag, an dem der Kurs zuerst geöffnet wurde, denn der Tag des Bestehens wurde bisher nicht gespeichert. Ist eine Wiederholung schon fällig, bekommt die Person dazu eine E-Mail.
-* Bei sehr vielen Kundenanfragen kann die Migration einige Minuten dauern.
-* Überspringen Sie 4.1.0, beachten Sie bitte auch die [Hinweise zu 4.1.0](https://github.com/open-datenschutzcenter/open-datenschutzcenter/releases/tag/4.1.0).
+Der Befehl findet Ihr Datenschutzcenter selbst, prüft die Voraussetzungen, sichert Datenbank, Dateien und Schlüssel und stellt auf 4.2.1 um. Klappt etwas nicht, läuft danach wieder Ihre bisherige Version. Wo Sie den Befehl eingeben, steht in der [README](https://github.com/open-datenschutzcenter/open-datenschutzcenter#aktualisieren).
+
+Aktualisieren Sie lieber von Hand? Sichern Sie Datenbank, `data` und `secretStorage`, tragen Sie das Image `ghcr.io/open-datenschutzcenter/application:4.2.1` ein und starten Sie mit `docker compose up -d`.
+
+## Keycloak und MariaDB
+Hier müssen Sie nichts aktualisieren. 4.2.1 läuft mit Ihrem bisherigen Keycloak und Ihrer bisherigen MariaDB.
+
+**Bitte schalten Sie in Keycloak „Passwort vergessen“ aus:** „Realm settings“ > „Login“ > „Forgot password“. Wie Sie als Administrator ein Passwort neu setzen, steht in der [README](https://github.com/open-datenschutzcenter/open-datenschutzcenter#keycloak-und-datenbank-was-muss-ich-tun).
+
+**Geplant für 4.3.0:** Updates per Knopf im Programm. Laufen Keycloak und MariaDB auf demselben Server nur für das Datenschutzcenter, soll der Knopf auch diese beiden aktualisieren.
+
+## Außerdem beachten
+* Eine E-Mail-Adresse lässt sich auch ohne Mailserver bestätigen, siehe [Konten verknüpfen](https://github.com/open-datenschutzcenter/open-datenschutzcenter#konten-verknüpfen).
+* Haben Sie eigene Dateien im Container unter `/etc/php83` eingebunden, gehören diese jetzt nach `/etc/php84`.
+* Kommen Sie von einer älteren Version als 4.2.0, beachten Sie bitte auch die [Hinweise zu 4.2.0](https://github.com/open-datenschutzcenter/open-datenschutzcenter/releases/tag/4.2.0).

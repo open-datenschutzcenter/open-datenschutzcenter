@@ -1398,7 +1398,7 @@ class Team
         return $this->root;
     }
 
-    public function setParent(self $parent = null): static
+    public function setParent(?self $parent = null): static
     {
         $this->parent = $parent;
 

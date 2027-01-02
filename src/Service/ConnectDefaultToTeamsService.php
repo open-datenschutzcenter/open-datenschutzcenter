@@ -30,7 +30,7 @@ class ConnectDefaultToTeamsService
     {
     }
 
-    public function connectDefault(Team $team, Output $output = null): void
+    public function connectDefault(Team $team, ?Output $output = null): void
     {
         $this->team = $team;
         $this->output = $output;
